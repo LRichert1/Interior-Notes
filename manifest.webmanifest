@@ -1,0 +1,14 @@
+{
+  "name": "Barn Interior Notes",
+  "short_name": "Interior",
+  "description": "Johnson Engineering Group barn interior structural assessment notes",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1f4e79",
+  "icons": [
+    { "src": "Interior_icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

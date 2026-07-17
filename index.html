@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barn Interior Notes</title>
+<!-- Home-screen app (iPad/iPhone "Add to Home Screen"): full-screen launch, name + icon -->
+<meta name="theme-color" content="#1f4e79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Interior Notes">
+<link rel="apple-touch-icon" href="Interior_icon.png">
+<link rel="icon" type="image/png" href="Interior_icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#1f2933; --muted:#6b7785;
+    --line:#d9e0e6; --line-strong:#b9c4cd;
+    --brand:#1f4e79; --brand-700:#16395a; --brand-50:#eaf1f8;
+    --accent:#2f80b8;
+    --danger:#b42318; --danger-bg:#fdecea;
+    --ok:#2e7d32;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.10);
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); font-size:15px; line-height:1.45;
+  }
+  button{font-family:inherit}
+  input,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 18px 60px}
+
+  /* ---------- Top brand bar ---------- */
+  .appbar{
+    background:var(--brand); color:#fff;
+    display:flex;align-items:center;gap:12px;
+    padding:12px 18px; box-shadow:var(--shadow);
+    padding-top:calc(12px + env(safe-area-inset-top, 0px));
+    padding-left:calc(18px + env(safe-area-inset-left, 0px));
+    padding-right:calc(18px + env(safe-area-inset-right, 0px));
+  }
+  .appbar .logo{font-weight:700;letter-spacing:.3px}
+  .appbar .sub{opacity:.8;font-size:13px}
+  .appbar .spacer{flex:1}
+  .appbar .siteTag{
+    background:rgba(255,255,255,.14); padding:4px 10px;border-radius:999px;
+    font-size:13px; display:none; align-items:center; gap:6px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:1px solid var(--line-strong); background:#fff; color:var(--ink);
+    padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;gap:7px;transition:.12s;
+  }
+  .btn:hover{background:#f3f6f9}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-700)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.sm{padding:6px 10px;font-size:13px}
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* ---------- Setup screen ---------- */
+  #setup .card{max-width:640px;margin:34px auto;padding:26px 28px}
+  #setup h1{margin:0 0 4px;font-size:22px;color:var(--brand-700)}
+  #setup p.lead{margin:0 0 22px;color:var(--muted)}
+  .field{margin-bottom:20px}
+  .field label{display:block;font-weight:600;margin-bottom:7px}
+  .field .hint{font-weight:400;color:var(--muted);font-size:13px}
+  .sublabel{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-bottom:5px}
+  input.text{
+    width:100%;padding:11px 12px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;
+  }
+  input.text:focus,textarea:focus{outline:2px solid var(--brand-50);border-color:var(--brand)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.row2{grid-template-columns:1fr}}
+
+  .qtylist{display:flex;flex-direction:column;gap:10px}
+  .qtyrow{
+    display:flex;align-items:center;gap:12px;border:1px solid var(--line-strong);
+    border-radius:9px;padding:9px 14px;background:#fff;transition:.12s;
+  }
+  .qtyrow.on{border-color:var(--brand);background:var(--brand-50);box-shadow:inset 0 0 0 1px var(--brand)}
+  .qtyrow .qnm{font-weight:600;flex:1}
+  .stepper{display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:#fff}
+  .stepper button{width:38px;height:38px;border:none;background:#f3f6f9;font-size:21px;line-height:1;cursor:pointer;color:var(--brand);font-weight:700}
+  .stepper button:hover{background:var(--brand-50)}
+  .stepper input{width:46px;height:38px;border:none;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:15px;font-weight:600;-moz-appearance:textfield}
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  .setup-note{font-size:12.5px;color:var(--muted);margin:10px 0 18px}
+  .setup-actions{display:flex;gap:12px;align-items:center;margin-top:8px}
+  .setup-actions .spacer{flex:1}
+  .resume{margin:0 auto 18px;max-width:640px}
+  .resume .card{display:flex;gap:12px;align-items:center;padding:14px 18px;border-left:4px solid var(--accent)}
+  .resume .card .t{font-weight:600}
+  .resume .card .m{color:var(--muted);font-size:13px}
+
+  /* ---------- Form screen ---------- */
+  #form{display:none}
+  .toolbar{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 14px;
+  }
+  .toolbar .spacer{flex:1}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;border-bottom:2px solid var(--line);margin-bottom:0}
+  .tab{
+    border:1px solid var(--line);border-bottom:none;background:#eef2f5;color:var(--muted);
+    padding:10px 18px;border-radius:9px 9px 0 0;cursor:pointer;font-weight:600;position:relative;top:2px;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--panel);color:var(--brand-700);border-color:var(--line);border-bottom:2px solid var(--panel)}
+  .addwrap{position:relative;display:inline-block}
+  .addbtn{
+    border:1px dashed var(--line-strong);background:#fff;color:var(--brand);
+    padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:600;position:relative;top:2px;
+  }
+  .addbtn:hover{background:var(--brand-50);border-color:var(--brand)}
+  .addmenu{
+    position:absolute;top:46px;left:0;background:#fff;border:1px solid var(--line-strong);
+    border-radius:8px;box-shadow:0 8px 24px rgba(16,24,40,.16);padding:6px;z-index:30;min-width:180px;display:none;
+  }
+  .addmenu.open{display:block}
+  .addmenu .mhdr{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:5px 10px 7px}
+  .addmenu .mi{display:block;width:100%;text-align:left;border:none;background:transparent;padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--ink)}
+  .addmenu .mi:hover{background:var(--brand-50)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:20px 22px}
+  .panel h2{margin:0 0 3px;font-size:20px;color:var(--brand-700)}
+  .panel .barnsub{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .barnctl{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+  .barnctl button{
+    border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12.5px;font-weight:600;
+    padding:5px 11px;border-radius:7px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;
+  }
+  .barnctl button:hover{background:#f3f6f9;color:var(--ink)}
+  .barnctl button.danger:hover{background:var(--danger-bg);color:var(--danger);border-color:#f3c0bb}
+
+  .bfield{margin-bottom:18px}
+  .bfield label{display:block;font-weight:600;margin-bottom:7px}
+  .bfield .sub{font-weight:400;color:var(--muted);font-size:12.5px}
+
+  .gen{margin-bottom:6px}
+  .gen label{display:block;font-weight:600;margin-bottom:7px}
+  textarea.general{
+    width:100%;min-height:76px;padding:11px 12px;border:1px solid var(--line-strong);border-radius:8px;
+    resize:vertical;line-height:1.5;
+  }
+  .gen .hint{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+  .tablehdr{display:flex;align-items:center;gap:8px;margin:22px 0 10px}
+  .tablehdr h3{margin:0;font-size:16px}
+  .tablehdr .spacer{flex:1}
+  .tablehdr .count{color:var(--muted);font-size:13px}
+  .linkbtn{
+    border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12px;font-weight:600;
+    padding:5px 10px;border-radius:7px;cursor:pointer;
+  }
+  .linkbtn:hover{background:#f3f6f9;color:var(--ink)}
+
+  .sectionswrap{display:flex;flex-direction:column;gap:14px}
+  .section{border:1px solid var(--line-strong);border-radius:9px;padding:14px 16px;background:#fff}
+  .section.empty{border-style:dashed}
+  .section .sechead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .section input.loc{
+    flex:1;font-weight:600;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;
+  }
+  .section input.loc:focus{outline:2px solid var(--brand-50);border-color:var(--brand)}
+  .section .sechead .del{
+    border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;flex:none;
+    width:36px;height:38px;border-radius:8px;font-size:18px;line-height:1;
+  }
+  .section .sechead .del:hover{background:var(--danger-bg);color:var(--danger);border-color:#f3c0bb}
+  .section .lines{display:flex;flex-direction:column;gap:8px}
+  .section .lrow{display:grid;grid-template-columns:1fr 36px;gap:8px;align-items:start}
+  .section .lrow textarea.line{
+    padding:10px 11px;border:1px solid var(--line-strong);border-radius:8px;width:100%;
+    resize:none;overflow:hidden;min-height:42px;line-height:1.45;
+  }
+  .section .lrow textarea.line:focus{outline:2px solid var(--brand-50);border-color:var(--brand)}
+  .section .lrow.empty textarea.line{background:#fcfdfe;border-style:dashed}
+  .section .lrow .del{
+    border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;
+    width:36px;height:42px;border-radius:8px;font-size:18px;line-height:1;visibility:hidden;
+  }
+  .section .lrow .del:hover{background:var(--danger-bg);color:var(--danger);border-color:#f3c0bb}
+  .section .lrow.filled .del{visibility:visible}
+  .sectionfoot{margin-top:14px}
+  .sectionfoot .addbtn{width:100%;justify-content:center;display:flex;top:0}
+
+  /* ---------- Farrowing room template ---------- */
+  .roomcard{padding-bottom:18px}
+  .roomcard.collapsed{padding-bottom:14px}
+  .roomcard.collapsed .roombody{display:none}
+  .collapsebtn{
+    border:1px solid var(--line-strong);background:#fff;color:var(--brand);cursor:pointer;flex:none;
+    width:34px;height:38px;border-radius:8px;font-size:13px;line-height:1;
+  }
+  .collapsebtn:hover{background:var(--brand-50)}
+  .roomsummary{font-size:12.5px;color:var(--muted);white-space:nowrap;flex:none}
+  .roomrows{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .rowblock{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fbfcfd}
+  .rowblock-title{font-weight:700;font-size:12.5px;color:var(--brand-700);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+  .rowpairs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:560px){.rowpairs{grid-template-columns:1fr}}
+  .pair{display:flex;flex-direction:column;gap:8px}
+  .pair-title{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .fld{display:flex;flex-direction:column;gap:4px}
+  .fld label{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .fld input.text{width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px}
+  .unitfield{display:flex;align-items:center;gap:7px}
+  .unitfield input{flex:1;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px}
+  .unitfield .unit{font-size:12.5px;color:var(--muted);font-weight:700;flex:none}
+  .walkwayblock{border:1px dashed var(--line-strong);border-radius:8px;padding:10px 14px;background:#f7f9fb;max-width:220px}
+  .walkwayblock-title{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+  .rowcountctl{display:flex;gap:8px;margin-top:10px}
+  .rc-btn{
+    border:1px solid var(--line);background:#fff;color:var(--brand);font-size:12.5px;font-weight:600;
+    padding:6px 12px;border-radius:7px;cursor:pointer;
+  }
+  .rc-btn:hover{background:var(--brand-50)}
+  .rc-btn:disabled{opacity:.4;cursor:not-allowed}
+  .fbwrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:620px){.fbwrap{grid-template-columns:1fr}}
+  .fbsection{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .fbsection .row2{gap:14px}
+  .fbtitle{font-weight:700;font-size:13px;color:var(--brand-700);margin-bottom:10px}
+  .roomgen{margin-top:16px}
+
+  .footnote{color:var(--muted);font-size:12.5px;margin-top:14px;display:flex;align-items:center;gap:7px}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--brand-700);color:#fff;padding:11px 18px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;transition:.25s;font-size:14px;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- Print report ---------- */
+  #printArea{display:none}
+  @media print{
+    .appbar,.toolbar,.tabs,.panel,#setup,.resume,.toast{display:none !important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    #printArea{display:block}
+    .pbarn{page-break-after:always;padding:6px 0 0}
+    .pbarn:last-child{page-break-after:auto}
+    .pbarn h2{font-size:18px;margin:0 0 2px;color:#000}
+    .pbarn .psub{font-size:13px;font-weight:700;margin:0 0 4px;color:#000}
+    .pbarn .psite{font-size:12px;color:#333;margin-bottom:8px}
+    .pbarn .pgenline{font-size:12px;margin:2px 0;white-space:pre-wrap}
+    table.ptab{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}
+    table.ptab th,table.ptab td{border:1px solid #555;padding:5px 8px;text-align:left;vertical-align:top}
+    table.ptab th{background:#e8eef4}
+    table.ptab td.lcol{width:24%;white-space:nowrap}
+  }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">Johnson Engineering</span>
+  <span class="sub">Barn Interior Notes</span>
+  <span class="spacer"></span>
+  <span class="siteTag" id="siteTag">📍 <b id="siteTagName"></b></span>
+</div>
+
+<!-- ============ SETUP SCREEN ============ -->
+<section id="setup" class="wrap">
+  <div class="resume" id="resumeBox" style="display:none">
+    <div class="card">
+      <div style="flex:1">
+        <div class="t">Resume previous session</div>
+        <div class="m" id="resumeMeta"></div>
+      </div>
+      <button class="btn" id="resumeDiscard">Discard</button>
+      <button class="btn primary" id="resumeBtn">Resume</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h1>Barn Interior Notes</h1>
+    <p class="lead">Set up this assessment, then choose which barns are on site and how many of each. Each barn becomes its own tab — farrowing barns get a room-by-room layout instead of the standard four walls.</p>
+
+    <div class="field">
+      <label for="siteInput">Site <span class="hint">(e.g., C26)</span></label>
+      <input class="text" id="siteInput" type="text" placeholder="Enter site name or number" autocomplete="off">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="dateInput">Date</label>
+        <input class="text" id="dateInput" type="date">
+      </div>
+      <div class="field">
+        <label for="nameInput">Name <span class="hint">(recorded by)</span></label>
+        <input class="text" id="nameInput" type="text" placeholder="Inspector / engineer" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Which barns are at this site, and how many? <span class="hint">(set a count for each)</span></label>
+      <div class="qtylist" id="barnList"></div>
+    </div>
+
+    <div class="field" id="farrowingSetupField" style="display:none">
+      <label>Farrowing room layout <span class="hint">(optional — pre-fills each farrowing barn with that many rooms)</span></label>
+      <div class="row2">
+        <div>
+          <label class="sublabel">Rooms per barn</label>
+          <input class="text" id="farrowRoomsInput" type="number" min="0" inputmode="numeric" placeholder="e.g. 10">
+        </div>
+        <div>
+          <label class="sublabel">Rows per room</label>
+          <input class="text" id="farrowRowsInput" type="number" min="0" inputmode="numeric" placeholder="e.g. 4">
+        </div>
+      </div>
+    </div>
+    <div class="setup-note">Tip: you can still add, duplicate, rename or remove barns once you’re in the form.</div>
+
+    <div class="setup-actions">
+      <button class="btn" id="loadFileBtn">📂 Open saved file…</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="startBtn" disabled>Open form →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORM SCREEN ============ -->
+<section id="form" class="wrap">
+  <div class="toolbar">
+    <button class="btn sm" id="setupBtn">⚙ Setup</button>
+    <span class="spacer"></span>
+    <button class="btn sm" id="saveBtn">💾 Save file</button>
+    <button class="btn sm" id="openBtn">📂 Open</button>
+    <button class="btn sm" id="printBtn">🖨 Print</button>
+    <button class="btn sm primary" id="xlsxBtn">⬇ Export to Excel</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" id="panel"></div>
+</section>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<!-- hidden file input for loading -->
+<input type="file" id="fileInput" accept=".html,.json,text/html,application/json" style="display:none">
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ *  Barn types.  Sheet/tab title is "Notes for " + instance name + " " + suffix
+ *  -> single "Gestation"      => "Notes for Gestation Barn Interior"
+ *  -> single "GDU"            => "Notes for GDU Interior"
+ *  -> single "Isolation Barn" => "Notes for Isolation Barn Interior"
+ *
+ *  Farrowing barns get a room-by-room layout (rooms, not the standard
+ *  four walls) — everything else uses East/North/West/South Wall.
+ * ------------------------------------------------------------------ */
+const BARN_TYPES = [
+  {key:"Gestation", label:"Gestation",      suffix:"Barn Interior", farrowing:false},
+  {key:"Breeding",  label:"Breeding",       suffix:"Barn Interior", farrowing:false},
+  {key:"Farrowing", label:"Farrowing",      suffix:"Barn Interior", farrowing:true},
+  {key:"Isolation", label:"Isolation Barn", suffix:"Interior",      farrowing:false},
+  {key:"GDU",       label:"GDU",            suffix:"Interior",      farrowing:false},
+];
+const BTYPE = Object.fromEntries(BARN_TYPES.map(b=>[b.key,b]));
+const typeRank = k => BARN_TYPES.findIndex(b=>b.key===k);
+const AUTOSAVE_KEY = "interiorNotes.autosave.v1";
+
+/* ------------------------------------------------------------------ *
+ *  State.  Barns are keyed by a generated instance id; each instance
+ *  has {type, name, subtitle, general, sections}. "sections" replace
+ *  the wall/room table: each section is one Location (a wall, or a
+ *  farrowing room) with a free-form multi-line Notes box — one
+ *  observation per line, exactly like the source workbooks (blank
+ *  Location = a continuation row under the same heading).
+ * ------------------------------------------------------------------ */
+let STATE = { site:"", date:"", inspector:"", farrowRooms:0, farrowRows:0, order:[], barns:{}, active:null };
+let PRISTINE_HTML = "";           // clean copy of this page, captured at load, used for "Save"
+let _sid = 1, _lid = 1, _bid = 1, _roomId = 1;
+// Wall-type barns: each section (a wall) holds an ordered list of
+// observation lines — one per box, just like the Truss form's rows, but
+// without a second "truss" column since the section already carries
+// the location. Typing in the last line auto-appends a fresh blank one.
+const newLine = (text="")=>({id:_lid++, text});
+const newSection = (location="", lines=[])=>({id:_sid++, location, lines: lines.slice()});
+const newId  = ()=>"b"+(_bid++);
+const DEFAULT_WALLS = ["East Wall","North Wall","West Wall","South Wall"];
+
+// Farrowing barns: each room is a structured template (matching the JEG
+// farrowing field-note sheet) rather than freeform lines — Tribar (%) and
+// Erosion (inches) per row, front/back side of each row, a crack count per
+// walkway between row-pairs, front/back walkway pull-plug/stemwall/cracks,
+// and a catch-all "General room notes" box at the end.
+const newRoomRow = ()=>({tribarF:"", erosionF:"", tribarB:"", erosionB:""});
+// Walkways run between row-pairs (1&2, 3&4, …) — same pairing as the
+// reference print form: one walkway after every odd row that isn't the last.
+function computeWalkwayCount(rowCount){
+  let n=0; for(let i=1;i<rowCount;i++) if(i%2===1) n++; return n;
+}
+// "collapsed" is a UI-only convenience (not serialized — see serialize()) so
+// a long list of rooms can be scanned/scrolled quickly.
+function newRoom(location, rowCount, collapsed=false){
+  rowCount = Math.max(1, rowCount||4);
+  return {
+    id:_roomId++, location, collapsed,
+    rows: Array.from({length:rowCount}, newRoomRow),
+    walkways: Array.from({length:computeWalkwayCount(rowCount)}, ()=>({cracks:""})),
+    frontWalkway:{pullPlugL:"", cracksL:"", pullPlugR:"", stemwallR:""},
+    backWalkway:{stemwallL:"", cracksR:""},
+    notes:""
+  };
+}
+// Does this room have any actual observation data (ignoring Location)? Used
+// for the collapsed-card summary badge, where "Room 3" alone shouldn't read
+// as "has notes" just because it was bulk-seeded with a label.
+function roomHasObservations(room){
+  if ((room.notes||"").trim()) return true;
+  if (room.rows.some(r=>r.tribarF.trim()||r.erosionF.trim()||r.tribarB.trim()||r.erosionB.trim())) return true;
+  if (room.walkways.some(w=>(w.cracks||"").toString().trim())) return true;
+  const fw=room.frontWalkway, bw=room.backWalkway;
+  if (fw.pullPlugL.trim()||fw.cracksL.toString().trim()||fw.pullPlugR.trim()||fw.stemwallR.trim()) return true;
+  if (bw.stemwallL.trim()||bw.cracksR.toString().trim()) return true;
+  return false;
+}
+function roomEmpty(room){
+  if ((room.location||"").trim()) return false;
+  return !roomHasObservations(room);
+}
+
+// Wall-type barns start pre-seeded with the four standard walls. Farrowing
+// barns are seeded from the setup screen's "rooms per barn" / "rows per
+// room" fields (STATE.farrowRooms/farrowRows) — Room 1..N, each with that
+// many rows; leaving "rooms per barn" at 0 falls back to the "add a room
+// manually as you go" flow.
+function seedFarrowingRooms(barn, roomCount, rowsPerRoom){
+  // Bulk-seeded rooms start collapsed (there can be 10-20 of them) so the
+  // page is short to scroll; a room added one at a time via "＋ Add room"
+  // starts expanded since you're about to fill it in right away.
+  for (let i=1; i<=(roomCount||0); i++) barn.rooms.push(newRoom("Room "+i, rowsPerRoom, true));
+}
+const makeBarn = (type,name)=>{
+  const barn = { type, name, subtitle:"", general:"", sections:[], rooms:[] };
+  if (BTYPE[type].farrowing) seedFarrowingRooms(barn, STATE.farrowRooms, STATE.farrowRows);
+  else barn.sections = DEFAULT_WALLS.map(w=>newSection(w,[newLine()]));
+  return barn;
+};
+
+/* ------------------------------------------------------------------ *
+ *  Small helpers
+ * ------------------------------------------------------------------ */
+const $ = sel => document.querySelector(sel);
+const el = (tag, props={}, kids=[]) => {
+  const n = document.createElement(tag);
+  for (const k in props){
+    if (k==="class") n.className = props[k];
+    else if (k==="text") n.textContent = props[k];
+    else if (k.startsWith("on") && typeof props[k]==="function") n.addEventListener(k.slice(2), props[k]);
+    else if (props[k]!==null && props[k]!==undefined) n.setAttribute(k, props[k]);
+  }
+  for (const c of [].concat(kids)) if (c) n.appendChild(typeof c==="string"?document.createTextNode(c):c);
+  return n;
+};
+const lineEmpty = l => !l.text.trim();
+const sectionEmpty = s => !s.location.trim() && s.lines.every(lineEmpty);
+const titleFor = b => "Notes for " + b.name + " " + BTYPE[b.type].suffix;
+// Always keep exactly one trailing empty line in a section, so there's
+// always a box ready to type the next observation into.
+function ensureTrailingEmptyLine(s){
+  if (s.lines.length===0 || !lineEmpty(s.lines[s.lines.length-1])) s.lines.push(newLine());
+}
+function cloneSection(s){
+  const filled = s.lines.filter(l=>!lineEmpty(l)).map(l=>newLine(l.text));
+  const ns = newSection(s.location, filled);
+  ensureTrailingEmptyLine(ns);
+  return ns;
+}
+function safeName(s){ return (s||"").replace(/[\\/:*?"<>|]+/g,"-").trim(); }
+function instancesOfType(type){ return STATE.order.filter(id=>STATE.barns[id].type===type); }
+function barnHasData(id){
+  const b=STATE.barns[id];
+  return (b.subtitle||"").trim()!=="" || (b.general||"").trim()!==""
+    || b.sections.some(s=>!sectionEmpty(s)) || (b.rooms||[]).some(r=>!roomEmpty(r));
+}
+function todayIso(){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function fmtDate(iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");
+  if(!m) return iso||"";
+  return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+}
+function subLine(){
+  const p=[];
+  if(STATE.site) p.push("Site: "+STATE.site);
+  if(STATE.date) p.push(fmtDate(STATE.date));
+  if(STATE.inspector) p.push("Recorded by "+STATE.inspector);
+  return p.join("  ·  ");
+}
+
+let _toastT=null;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(_toastT); _toastT=setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Autosave (best-effort; the saved file is the reliable store)
+ * ------------------------------------------------------------------ */
+function autosave(){
+  try{ localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(serialize())); }catch(e){/* file:// may block */}
+}
+function serialize(){
+  return {
+    version:1, savedAt:new Date().toISOString(),
+    site:STATE.site, date:STATE.date, inspector:STATE.inspector, order:STATE.order.slice(),
+    barns:Object.fromEntries(STATE.order.map(id=>{
+      const b=STATE.barns[id];
+      return [id,{
+        type:b.type, name:b.name, subtitle:b.subtitle, general:b.general,
+        sections:b.sections.filter(s=>!sectionEmpty(s)).map(s=>({
+          location:s.location, lines:s.lines.filter(l=>!lineEmpty(l)).map(l=>l.text)
+        })),
+        rooms:(b.rooms||[]).filter(r=>!roomEmpty(r)).map(r=>({
+          location:r.location,
+          rows:r.rows.map(x=>({tribarF:x.tribarF, erosionF:x.erosionF, tribarB:x.tribarB, erosionB:x.erosionB})),
+          walkways:r.walkways.map(w=>({cracks:w.cracks})),
+          frontWalkway:{...r.frontWalkway}, backWalkway:{...r.backWalkway},
+          notes:r.notes
+        }))
+      }];
+    }))
+  };
+}
+function deserialize(data){
+  STATE = { site:data.site||"", date:data.date||"", inspector:data.inspector||"", order:[], barns:{}, active:null };
+  _bid = 1;
+  (data.order||[]).forEach(oldId=>{
+    const b = (data.barns && data.barns[oldId]) || {};
+    let type = b.type || (BTYPE[oldId] ? oldId : null);
+    if (!BTYPE[type]) return;                              // skip unknown types
+    const id = newId();
+    const name = b.name || BTYPE[type].label;
+    const sections = (b.sections||[]).map(sec=>{
+      // "lines" is the current schema (array of observation strings); "notes"
+      // (a single newline-joined string) is the older single-textarea schema.
+      const lineTexts = Array.isArray(sec.lines) ? sec.lines
+        : typeof sec.notes==="string" ? sec.notes.split(/\r?\n/) : [];
+      const lines = lineTexts.map(t=>newLine((t||"").trim())).filter(l=>!lineEmpty(l));
+      const s = newSection(sec.location||"", lines);
+      ensureTrailingEmptyLine(s);
+      return s;
+    });
+    const rooms = (b.rooms||[]).map(r=>{
+      const rowCount = (r.rows||[]).length || Math.max(1, STATE.farrowRows||4);
+      const room = newRoom(r.location||"", rowCount);
+      (r.rows||[]).forEach((x,i)=>{ if(room.rows[i]) room.rows[i] = {
+        tribarF:x.tribarF||"", erosionF:x.erosionF||"", tribarB:x.tribarB||"", erosionB:x.erosionB||""
+      };});
+      (r.walkways||[]).forEach((w,i)=>{ if(room.walkways[i]) room.walkways[i] = {cracks:w.cracks||""}; });
+      if (r.frontWalkway) room.frontWalkway = {
+        pullPlugL:r.frontWalkway.pullPlugL||"", cracksL:r.frontWalkway.cracksL||"",
+        pullPlugR:r.frontWalkway.pullPlugR||"", stemwallR:r.frontWalkway.stemwallR||""
+      };
+      if (r.backWalkway) room.backWalkway = { stemwallL:r.backWalkway.stemwallL||"", cracksR:r.backWalkway.cracksR||"" };
+      room.notes = r.notes||"";
+      return room;
+    });
+    // Backward compat: farrowing barns saved before the structured-room
+    // redesign used freeform `sections` (Location + lines) — fold any such
+    // leftover data into a room's catch-all notes rather than dropping it.
+    if (BTYPE[type].farrowing && rooms.length===0 && sections.length){
+      sections.forEach(s=>{
+        const room = newRoom(s.location, STATE.farrowRows||4);
+        room.notes = s.lines.filter(l=>!lineEmpty(l)).map(l=>l.text.trim()).join("\n");
+        rooms.push(room);
+      });
+    }
+    STATE.barns[id] = { type, name, subtitle:b.subtitle||"", general:b.general||"",
+      sections: BTYPE[type].farrowing ? [] : sections, rooms };
+    STATE.order.push(id);
+  });
+  STATE.active = STATE.order[0] || null;
+}
+
+/* ================================================================== *
+ *  SETUP SCREEN
+ * ================================================================== */
+function buildSetup(){
+  const list = $("#barnList"); list.innerHTML="";
+  BARN_TYPES.forEach(b=>{
+    const inp = el("input",{class:"qty",type:"number",min:"0",value:"0",inputmode:"numeric","aria-label":b.label+" count"});
+    const dec = el("button",{class:"dec",type:"button",text:"−","aria-label":"decrease"});
+    const inc = el("button",{class:"inc",type:"button",text:"+","aria-label":"increase"});
+    const row = el("div",{class:"qtyrow"},[
+      el("span",{class:"qnm",text:b.label}),
+      el("div",{class:"stepper"},[dec,inp,inc])
+    ]);
+    row.dataset.type = b.key;
+    const sync = ()=>{
+      let v = parseInt(inp.value,10); if(isNaN(v)||v<0) v=0; if(v>99) v=99;
+      inp.value=v; row.classList.toggle("on", v>0); refreshStart(); updateFarrowingFieldVisibility();
+    };
+    dec.addEventListener("click", ()=>{ inp.value=Math.max(0,(parseInt(inp.value,10)||0)-1); sync(); });
+    inc.addEventListener("click", ()=>{ inp.value=(parseInt(inp.value,10)||0)+1; sync(); });
+    inp.addEventListener("input", sync);
+    inp.addEventListener("change", sync);
+    list.appendChild(row);
+  });
+  if(!$("#dateInput").value) $("#dateInput").value = todayIso();
+  $("#siteInput").addEventListener("input", refreshStart);
+  refreshStart();
+  updateFarrowingFieldVisibility();
+}
+function farrowingCount(){
+  const row = document.querySelector('#barnList .qtyrow[data-type="Farrowing"]');
+  return row ? (parseInt(row.querySelector(".qty").value,10)||0) : 0;
+}
+function updateFarrowingFieldVisibility(){
+  $("#farrowingSetupField").style.display = farrowingCount()>0 ? "block" : "none";
+}
+function setupCounts(){
+  const m={};
+  document.querySelectorAll("#barnList .qtyrow").forEach(row=>{
+    const v = parseInt(row.querySelector(".qty").value,10)||0;
+    if (v>0) m[row.dataset.type]=v;
+  });
+  return m;
+}
+function totalSetupQty(){ return Object.values(setupCounts()).reduce((a,b)=>a+b,0); }
+function refreshStart(){
+  const ok = $("#siteInput").value.trim()!=="" && totalSetupQty()>0;
+  $("#startBtn").disabled = !ok;
+}
+function prefillSetup(){
+  $("#siteInput").value = STATE.site||"";
+  $("#dateInput").value = STATE.date||todayIso();
+  $("#nameInput").value = STATE.inspector||"";
+  $("#farrowRoomsInput").value = STATE.farrowRooms||"";
+  $("#farrowRowsInput").value = STATE.farrowRows||"";
+  const counts={};
+  STATE.order.forEach(id=>{ const t=STATE.barns[id].type; counts[t]=(counts[t]||0)+1; });
+  document.querySelectorAll("#barnList .qtyrow").forEach(row=>{
+    const v = counts[row.dataset.type]||0;
+    row.querySelector(".qty").value = v;
+    row.classList.toggle("on", v>0);
+  });
+  refreshStart();
+  updateFarrowingFieldVisibility();
+}
+// Is this name still an auto-generated one ("Gestation" or "Gestation 2")?
+function isAutoName(name, label){
+  if (name===label) return true;
+  const esc = label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  return new RegExp("^"+esc+" \\d+$").test(name);
+}
+function renumberAll(){
+  BARN_TYPES.forEach(tp=>{
+    const ids = instancesOfType(tp.key);
+    if (ids.length===1){
+      const id=ids[0];
+      if (isAutoName(STATE.barns[id].name, tp.label)) STATE.barns[id].name = tp.label;
+    } else {
+      let n=0;
+      ids.forEach(id=>{ if (isAutoName(STATE.barns[id].name, tp.label)){ n++; STATE.barns[id].name = tp.label+" "+n; } });
+    }
+  });
+}
+function startFromSetup(){
+  const site = $("#siteInput").value.trim();
+  const counts = setupCounts();
+  if (!site || totalSetupQty()===0) return;
+
+  // Warn before removing any barn that already has data entered.
+  const losing=[];
+  BARN_TYPES.forEach(tp=>{
+    const target=counts[tp.key]||0, cur=instancesOfType(tp.key);
+    for(let i=target;i<cur.length;i++) if(barnHasData(cur[i])) losing.push(STATE.barns[cur[i]].name);
+  });
+  if (losing.length && !confirm("Lowering the count will remove these barns and their notes:\n\n  • "+losing.join("\n  • ")+"\n\nContinue?")) return;
+
+  STATE.site = site;
+  STATE.date = $("#dateInput").value || "";
+  STATE.inspector = $("#nameInput").value.trim();
+  STATE.farrowRooms = parseInt($("#farrowRoomsInput").value,10)||0;
+  STATE.farrowRows  = parseInt($("#farrowRowsInput").value,10)||0;
+
+  // Reconcile each type's instance count to the chosen target.
+  BARN_TYPES.forEach(tp=>{
+    const target = counts[tp.key]||0;
+    let cur = instancesOfType(tp.key);
+    while (cur.length > target){                 // remove extras from the end
+      const id = cur.pop();
+      STATE.order.splice(STATE.order.indexOf(id),1);
+      delete STATE.barns[id];
+    }
+    while (cur.length < target){                 // add missing
+      const id = newId();
+      STATE.barns[id] = makeBarn(tp.key, tp.label);
+      STATE.order.push(id); cur.push(id);
+    }
+  });
+  renumberAll();
+  STATE.order.sort((a,b)=> typeRank(STATE.barns[a].type)-typeRank(STATE.barns[b].type));
+  if (!STATE.active || !STATE.barns[STATE.active]) STATE.active = STATE.order[0];
+  showForm();
+}
+
+/* ================================================================== *
+ *  INSTANCE MANAGEMENT  (Add / Duplicate / Rename / Remove)
+ * ================================================================== */
+function autoName(type){
+  const label = BTYPE[type].label;
+  const sibs = instancesOfType(type);
+  if (sibs.length===0) return label;
+  if (sibs.length===1 && STATE.barns[sibs[0]].name===label){
+    STATE.barns[sibs[0]].name = label+" 1";
+    return label+" 2";
+  }
+  let max = sibs.length;
+  sibs.forEach(id=>{ const m=/(\d+)\s*$/.exec(STATE.barns[id].name); if(m) max=Math.max(max, +m[1]); });
+  return label+" "+(max+1);
+}
+function addInstance(type){
+  const id=newId();
+  const name=autoName(type);
+  const sibs=instancesOfType(type);
+  STATE.barns[id]=makeBarn(type, name);
+  const insertAt = sibs.length ? STATE.order.indexOf(sibs[sibs.length-1])+1 : STATE.order.length;
+  STATE.order.splice(insertAt,0,id); STATE.active=id;
+  renderTabs(); renderPanel(); autosave();
+  toast("Added "+STATE.barns[id].name);
+}
+function cloneRoom(r){
+  const nr = newRoom(r.location, r.rows.length, r.collapsed);
+  nr.rows = r.rows.map(x=>({...x}));
+  nr.walkways = r.walkways.map(w=>({...w}));
+  nr.frontWalkway = {...r.frontWalkway};
+  nr.backWalkway = {...r.backWalkway};
+  nr.notes = r.notes;
+  return nr;
+}
+function duplicateActive(){
+  const cur=STATE.barns[STATE.active];
+  const id=newId();
+  STATE.barns[id]={ type:cur.type, name:autoName(cur.type), subtitle:cur.subtitle, general:cur.general,
+    sections:cur.sections.filter(s=>!sectionEmpty(s)).map(cloneSection),
+    rooms:(cur.rooms||[]).filter(r=>!roomEmpty(r)).map(cloneRoom) };
+  const i=STATE.order.indexOf(STATE.active);
+  STATE.order.splice(i+1,0,id); STATE.active=id;
+  renderTabs(); renderPanel(); autosave();
+  toast("Duplicated to "+STATE.barns[id].name);
+}
+function renameActive(){
+  const cur=STATE.barns[STATE.active];
+  const name=prompt("Rename this barn tab:", cur.name);
+  if(name===null) return;
+  const v=name.trim(); if(!v){ toast("Name can’t be blank"); return; }
+  cur.name=v; renderTabs(); renderPanel(); autosave();
+}
+function removeActive(){
+  if(STATE.order.length<=1){ toast("Keep at least one barn"); return; }
+  const cur=STATE.barns[STATE.active];
+  if(!confirm("Remove “"+cur.name+"” and all of its notes?")) return;
+  const i=STATE.order.indexOf(STATE.active);
+  STATE.order.splice(i,1); delete STATE.barns[STATE.active];
+  STATE.active=STATE.order[Math.max(0,i-1)];
+  renderTabs(); renderPanel(); autosave();
+}
+
+/* ================================================================== *
+ *  FORM SCREEN
+ * ================================================================== */
+function showSetup(){
+  $("#form").style.display="none";
+  $("#setup").style.display="block";
+  $("#siteTag").style.display="none";
+  prefillSetup();
+}
+function showForm(){
+  $("#setup").style.display="none";
+  $("#form").style.display="block";
+  $("#siteTag").style.display="inline-flex";
+  $("#siteTagName").textContent = STATE.site + (STATE.date? " · "+fmtDate(STATE.date):"");
+  renderTabs();
+  renderPanel();
+  autosave();
+}
+
+function renderTabs(){
+  const tabs = $("#tabs"); tabs.innerHTML="";
+  STATE.order.forEach(id=>{
+    const b = STATE.barns[id];
+    const t = el("div",{class:"tab"+(id===STATE.active?" active":""),text:b.name});
+    t.addEventListener("click",()=>{ STATE.active=id; renderTabs(); renderPanel(); });
+    tabs.appendChild(t);
+  });
+  const wrap = el("div",{class:"addwrap"});
+  const btn  = el("button",{class:"addbtn",text:"＋ Add barn"});
+  const menu = el("div",{class:"addmenu"},[el("div",{class:"mhdr",text:"Add a barn"})]);
+  BARN_TYPES.forEach(tp=>{
+    const mi = el("button",{class:"mi",text:tp.label});
+    mi.addEventListener("click",(e)=>{ e.stopPropagation(); menu.classList.remove("open"); addInstance(tp.key); });
+    menu.appendChild(mi);
+  });
+  btn.addEventListener("click",(e)=>{ e.stopPropagation();
+    const open=menu.classList.contains("open");
+    document.querySelectorAll(".addmenu.open").forEach(m=>m.classList.remove("open"));
+    if(!open) menu.classList.add("open");
+  });
+  wrap.appendChild(btn); wrap.appendChild(menu); tabs.appendChild(wrap);
+}
+
+function renderPanel(){
+  const barn = STATE.barns[STATE.active];
+  const panel = $("#panel"); panel.innerHTML="";
+  const isFarrowing = BTYPE[barn.type].farrowing;
+
+  panel.appendChild(el("h2",{text:titleFor(barn)}));
+  panel.appendChild(el("div",{class:"barnsub",text:subLine()}));
+  panel.appendChild(el("div",{class:"barnctl"},[
+    el("button",{text:"✎ Rename tab", onclick:renameActive}),
+    el("button",{text:"⧉ Duplicate", onclick:duplicateActive}),
+    el("button",{class:"danger", text:"🗑 Remove barn", onclick:removeActive})
+  ]));
+
+  // Optional barn nickname (e.g. "West Farrowing Barn")
+  const nick = el("div",{class:"bfield"});
+  nick.appendChild(el("label",{},["Barn nickname ", el("span",{class:"sub",text:"(optional)"})]));
+  const nickIn = el("input",{class:"text",type:"text",placeholder:'e.g. "West Farrowing Barn"'});
+  nickIn.value = barn.subtitle;
+  nickIn.addEventListener("input",()=>{ barn.subtitle=nickIn.value; autosave(); });
+  nick.appendChild(nickIn);
+  panel.appendChild(nick);
+
+  // General barn notes
+  const gen = el("div",{class:"gen"});
+  gen.appendChild(el("label",{text:"General barn notes"}));
+  const ta = el("textarea",{class:"general", placeholder: isFarrowing
+    ? "Crate/row/room layout, knee braces, stemwall thickness, etc.…"
+    : "Pit type, construction notes, etc.…"});
+  ta.value = barn.general;
+  ta.addEventListener("input",()=>{ barn.general=ta.value; autosave(); });
+  gen.appendChild(ta);
+  gen.appendChild(el("div",{class:"hint",text:"Put each general note on its own line."}));
+  panel.appendChild(gen);
+
+  // Sections (walls or rooms)
+  const tablehdrKids = [
+    el("h3",{text: isFarrowing ? "Room notes" : "Wall / location notes"}),
+    el("span",{class:"spacer"})
+  ];
+  if (isFarrowing && barn.rooms.length>0){
+    tablehdrKids.push(el("button",{class:"linkbtn", text:"⌃ Expand all",
+      onclick:()=>{ barn.rooms.forEach(r=>r.collapsed=false); renderPanel(); }}));
+    tablehdrKids.push(el("button",{class:"linkbtn", text:"⌄ Collapse all",
+      onclick:()=>{ barn.rooms.forEach(r=>r.collapsed=true); renderPanel(); }}));
+  }
+  tablehdrKids.push(el("span",{class:"count",id:"sectionCount"}));
+  panel.appendChild(el("div",{class:"tablehdr"}, tablehdrKids));
+
+  const wrap = el("div",{class:"sectionswrap",id:"sectionsWrap"});
+  panel.appendChild(wrap);
+  if (isFarrowing) barn.rooms.forEach(r=> wrap.appendChild(buildRoomEl(barn, r)));
+  else barn.sections.forEach(s=> wrap.appendChild(buildSectionEl(barn, s)));
+
+  const addBtn = el("button",{class:"addbtn",text: isFarrowing ? "＋ Add room" : "＋ Add wall / location"});
+  addBtn.addEventListener("click", addSection);
+  panel.appendChild(el("div",{class:"sectionfoot"},[addBtn]));
+
+  panel.appendChild(el("div",{class:"footnote"},[
+    el("span",{text: isFarrowing
+      ? "➕ Add a room for each one you inspect (auto-numbered — rename if needed). Fill in Tribar (%) and Erosion (in) per row, walkway crack counts, and the front/back walkway fields — anything else goes in General room notes at the bottom."
+      : "➕ The four walls are pre-listed — a new box appears automatically as you type each observation. Delete any that don’t apply, or add another location (ceiling, curtain, etc.)."})
+  ]));
+  updateSectionCount();
+}
+
+function buildSectionEl(barn, s){
+  const isFarrowing = BTYPE[barn.type].farrowing;
+  const loc = el("input",{class:"loc",type:"text",placeholder: isFarrowing?"e.g. Room 10":"e.g. East Wall", value:s.location});
+  const delSection = el("button",{class:"del",title:"Remove this location",text:"×"});
+  const head = el("div",{class:"sechead"},[loc, delSection]);
+  const linesWrap = el("div",{class:"lines"});
+  const card = el("div",{class:"section"},[head, linesWrap]);
+
+  const refreshCard = ()=> card.classList.toggle("empty", sectionEmpty(s));
+  loc.addEventListener("input",()=>{ s.location=loc.value; refreshCard(); autosave(); });
+
+  delSection.addEventListener("click", ()=>{
+    const i=barn.sections.indexOf(s);
+    if(i>-1) barn.sections.splice(i,1);
+    card.remove();
+    updateSectionCount(); autosave();
+  });
+
+  s.lines.forEach(l=> linesWrap.appendChild(buildLineEl(barn, s, l, linesWrap, refreshCard)));
+
+  refreshCard();
+  return card;
+}
+
+// One row per observation — a single auto-growing textarea (no separate
+// "truss"-style location column, since the section already has one).
+// Typing into the last line automatically appends a fresh blank one below,
+// exactly like the Truss form's row behavior.
+function buildLineEl(barn, s, l, linesWrap, refreshCard){
+  const ta = el("textarea",{class:"line",rows:"1",placeholder:"What did you observe?"});
+  ta.value = l.text;
+  const del = el("button",{class:"del",title:"Remove this line",text:"×"});
+  const row = el("div",{class:"lrow"},[ta, del]);
+
+  const refreshRow = ()=>{
+    row.classList.toggle("filled", !lineEmpty(l));
+    row.classList.toggle("empty", lineEmpty(l));
+  };
+  const onEdit = ()=>{
+    l.text = ta.value;
+    autoGrow(ta);
+    if (l===s.lines[s.lines.length-1] && !lineEmpty(l)){
+      const nl = newLine();
+      s.lines.push(nl);
+      linesWrap.appendChild(buildLineEl(barn, s, nl, linesWrap, refreshCard));
+    }
+    refreshRow(); refreshCard(); updateSectionCount(); autosave();
+  };
+  ta.addEventListener("input", onEdit);
+
+  del.addEventListener("click", ()=>{
+    const i = s.lines.indexOf(l);
+    if (i>-1) s.lines.splice(i,1);
+    row.remove();
+    ensureTrailingEmptyLine(s);
+    if (s.lines.length > linesWrap.children.length){
+      linesWrap.appendChild(buildLineEl(barn, s, s.lines[s.lines.length-1], linesWrap, refreshCard));
+    }
+    refreshCard(); updateSectionCount(); autosave();
+  });
+
+  refreshRow();
+  requestAnimationFrame(()=>autoGrow(ta));
+  return row;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Farrowing rooms — a structured template (Tribar %, Erosion in.,
+ *  walkway crack counts, plain-text pull-plug/stemwall fields, and a
+ *  catch-all General room notes box) instead of freeform lines.
+ * ------------------------------------------------------------------ */
+function fieldBlock(labelText, inputEl){
+  const fld = el("div",{class:"fld"});
+  fld.appendChild(el("label",{text:labelText}));
+  fld.appendChild(inputEl);
+  return fld;
+}
+function textInput(value, onInput, placeholder){
+  const inp = el("input",{class:"text",type:"text",placeholder:placeholder||"Type here…"});
+  inp.value = value; inp.addEventListener("input", ()=>onInput(inp.value));
+  return inp;
+}
+function numberInput(value, onInput, placeholder){
+  const inp = el("input",{class:"text",type:"number",min:"0",inputmode:"numeric",placeholder:placeholder||"e.g. 5"});
+  inp.value = value; inp.addEventListener("input", ()=>onInput(inp.value));
+  return inp;
+}
+function unitInput(value, onInput, unit, placeholder){
+  const wrap = el("div",{class:"unitfield"});
+  const inp = el("input",{class:"text",type:"text",inputmode:"decimal",placeholder:placeholder||""});
+  inp.value = value; inp.addEventListener("input", ()=>onInput(inp.value));
+  wrap.appendChild(inp); wrap.appendChild(el("span",{class:"unit",text:unit}));
+  return wrap;
+}
+function buildPair(label, r, tribarKey, erosionKey, onChange){
+  const wrap = el("div",{class:"pair"});
+  wrap.appendChild(el("div",{class:"pair-title",text:label}));
+  wrap.appendChild(fieldBlock("Tribar", unitInput(r[tribarKey], v=>{ r[tribarKey]=v; onChange(); }, "%", "e.g. 10-20")));
+  wrap.appendChild(fieldBlock("Erosion", unitInput(r[erosionKey], v=>{ r[erosionKey]=v; onChange(); }, "in", 'e.g. 1/2 or NA')));
+  return wrap;
+}
+function buildRowBlock(rowNum, r, onChange){
+  const block = el("div",{class:"rowblock"});
+  block.appendChild(el("div",{class:"rowblock-title",text:"Row "+rowNum}));
+  const grid = el("div",{class:"rowpairs"});
+  grid.appendChild(buildPair("Front", r, "tribarF","erosionF", onChange));
+  grid.appendChild(buildPair("Back", r, "tribarB","erosionB", onChange));
+  block.appendChild(grid);
+  return block;
+}
+function buildWalkwayBlock(w, num, onChange){
+  const block = el("div",{class:"walkwayblock"});
+  block.appendChild(el("div",{class:"walkwayblock-title",text:"Walkway "+num}));
+  block.appendChild(fieldBlock("Cracks", numberInput(w.cracks, v=>{ w.cracks=v; onChange(); })));
+  return block;
+}
+function buildFrontBackWalkway(room, onChange){
+  const wrap = el("div",{class:"fbwrap"});
+
+  const front = el("div",{class:"fbsection"});
+  front.appendChild(el("div",{class:"fbtitle",text:"Front walkway"}));
+  const frow = el("div",{class:"row2"});
+  const fCol1 = el("div");
+  fCol1.appendChild(fieldBlock("Pull plug", textInput(room.frontWalkway.pullPlugL, v=>{ room.frontWalkway.pullPlugL=v; onChange(); })));
+  fCol1.appendChild(fieldBlock("Cracks", numberInput(room.frontWalkway.cracksL, v=>{ room.frontWalkway.cracksL=v; onChange(); })));
+  const fCol2 = el("div");
+  fCol2.appendChild(fieldBlock("Pull plug", textInput(room.frontWalkway.pullPlugR, v=>{ room.frontWalkway.pullPlugR=v; onChange(); })));
+  fCol2.appendChild(fieldBlock("Stemwall", textInput(room.frontWalkway.stemwallR, v=>{ room.frontWalkway.stemwallR=v; onChange(); })));
+  frow.appendChild(fCol1); frow.appendChild(fCol2);
+  front.appendChild(frow);
+
+  const back = el("div",{class:"fbsection"});
+  back.appendChild(el("div",{class:"fbtitle",text:"Back walkway"}));
+  const brow = el("div",{class:"row2"});
+  const bCol1 = el("div");
+  bCol1.appendChild(fieldBlock("Stemwall", textInput(room.backWalkway.stemwallL, v=>{ room.backWalkway.stemwallL=v; onChange(); })));
+  const bCol2 = el("div");
+  bCol2.appendChild(fieldBlock("Cracks", numberInput(room.backWalkway.cracksR, v=>{ room.backWalkway.cracksR=v; onChange(); })));
+  brow.appendChild(bCol1); brow.appendChild(bCol2);
+  back.appendChild(brow);
+
+  wrap.appendChild(front); wrap.appendChild(back);
+  return wrap;
+}
+function buildRoomNotes(room, onChange){
+  const wrap = el("div",{class:"gen roomgen"});
+  wrap.appendChild(el("label",{text:"General room notes"}));
+  const ta = el("textarea",{class:"general",placeholder:"Anything else about this room — one item per line…"});
+  ta.value = room.notes;
+  ta.addEventListener("input",()=>{ room.notes=ta.value; onChange(); });
+  wrap.appendChild(ta);
+  return wrap;
+}
+function roomRowCountControls(barn, room, rowsWrap, refreshCard){
+  const wrap = el("div",{class:"rowcountctl"});
+  const addRow = el("button",{class:"rc-btn",text:"＋ Add row"});
+  const delRow = el("button",{class:"rc-btn",text:"− Remove last row"});
+  const rerender = ()=>{
+    rowsWrap.innerHTML="";
+    let wIdx=0;
+    room.rows.forEach((r,idx)=>{
+      const rowNum=idx+1;
+      rowsWrap.appendChild(buildRowBlock(rowNum, r, ()=>{ refreshCard(); autosave(); }));
+      if (rowNum < room.rows.length && rowNum%2===1){
+        const w = room.walkways[wIdx]; wIdx++;
+        if (w) rowsWrap.appendChild(buildWalkwayBlock(w, wIdx, ()=>{ refreshCard(); autosave(); }));
+      }
+    });
+    delRow.disabled = room.rows.length<=1;
+  };
+  addRow.addEventListener("click", ()=>{
+    room.rows.push(newRoomRow());
+    const want = computeWalkwayCount(room.rows.length);
+    while (room.walkways.length < want) room.walkways.push({cracks:""});
+    rerender(); refreshCard(); autosave();
+  });
+  delRow.addEventListener("click", ()=>{
+    if (room.rows.length<=1) return;
+    room.rows.pop();
+    const want = computeWalkwayCount(room.rows.length);
+    while (room.walkways.length > want) room.walkways.pop();
+    rerender(); refreshCard(); autosave();
+  });
+  wrap.appendChild(addRow); wrap.appendChild(delRow);
+  rerender();
+  return wrap;
+}
+function buildRoomEl(barn, room){
+  const toggleBtn = el("button",{class:"collapsebtn",type:"button",title:"Collapse/expand this room"});
+  const loc = el("input",{class:"loc",type:"text",placeholder:"e.g. Room 10", value:room.location});
+  const summary = el("span",{class:"roomsummary"});
+  const delRoom = el("button",{class:"del",title:"Remove this room",text:"×"});
+  const head = el("div",{class:"sechead"},[toggleBtn, loc, summary, delRoom]);
+  const body = el("div",{class:"roombody"});
+  const card = el("div",{class:"section roomcard"},[head, body]);
+
+  const refreshCard = ()=>{
+    card.classList.toggle("empty", roomEmpty(room));
+    card.classList.toggle("collapsed", !!room.collapsed);
+    toggleBtn.textContent = room.collapsed ? "▸" : "▾";
+    summary.textContent = room.collapsed ? (roomHasObservations(room) ? "Has notes" : "No notes yet") : "";
+  };
+  loc.addEventListener("input",()=>{ room.location=loc.value; refreshCard(); autosave(); });
+  toggleBtn.addEventListener("click", ()=>{ room.collapsed=!room.collapsed; refreshCard(); });
+  delRoom.addEventListener("click", ()=>{
+    const i=barn.rooms.indexOf(room);
+    if(i>-1) barn.rooms.splice(i,1);
+    card.remove();
+    updateSectionCount(); autosave();
+  });
+
+  const rowsWrap = el("div",{class:"roomrows"});
+  body.appendChild(rowsWrap);
+  body.appendChild(roomRowCountControls(barn, room, rowsWrap, refreshCard));
+  body.appendChild(buildFrontBackWalkway(room, ()=>{ refreshCard(); autosave(); }));
+  body.appendChild(buildRoomNotes(room, ()=>{ refreshCard(); autosave(); }));
+
+  refreshCard();
+  return card;
+}
+
+function addSection(){
+  const barn = STATE.barns[STATE.active];
+  if (BTYPE[barn.type].farrowing){
+    let max=0;
+    barn.rooms.forEach(r=>{ const m=/^Room\s+(\d+)$/i.exec((r.location||"").trim()); if(m) max=Math.max(max,+m[1]); });
+    const room = newRoom("Room "+(max+1), STATE.farrowRows||4);
+    barn.rooms.push(room);
+    const node = buildRoomEl(barn, room);
+    $("#sectionsWrap").appendChild(node);
+    node.scrollIntoView({behavior:"smooth", block:"start"});
+  } else {
+    const s = newSection("", [newLine()]);
+    barn.sections.push(s);
+    const node = buildSectionEl(barn, s);
+    $("#sectionsWrap").appendChild(node);
+    node.querySelector("input.loc").focus();
+  }
+  updateSectionCount(); autosave();
+}
+
+function autoGrow(ta){ ta.style.height="auto"; ta.style.height = Math.max(42, ta.scrollHeight) + "px"; }
+function updateSectionCount(){
+  const c = $("#sectionCount"); if(!c) return;
+  const barn = STATE.barns[STATE.active];
+  const n = BTYPE[barn.type].farrowing
+    ? barn.rooms.filter(r=>!roomEmpty(r)).length
+    : barn.sections.filter(s=>!sectionEmpty(s)).length;
+  c.textContent = n===1 ? "1 location" : n+" locations";
+}
+
+/* ------------------------------------------------------------------ *
+ *  Shared row expansion — one section (Location + its observation
+ *  lines) becomes several Location|Notes rows for both the Excel
+ *  export and the print report, matching the source workbooks: the
+ *  location label appears once, followed by one row per line.
+ * ------------------------------------------------------------------ */
+function sectionRows(s){
+  const filled = s.lines.filter(l=>!lineEmpty(l));
+  if (filled.length===0) return [{location:s.location, notes:""}];
+  return filled.map((l,i)=>({location: i===0 ? s.location : "", notes:l.text.trim()}));
+}
+
+// Same idea for a farrowing room: its structured fields (Tribar/Erosion per
+// row, walkway cracks, front/back walkway fields, general notes) become the
+// same authentic-sounding note lines the source workbooks use, e.g.
+// "tribar 20-30% - front side of row 1", "5 cracks - walkway 1".
+function roomToNoteLines(room){
+  const lines=[];
+  room.rows.forEach((r,idx)=>{
+    const n=idx+1;
+    if ((r.tribarF||"").trim())  lines.push("tribar "+r.tribarF.trim()+"% - front side of row "+n);
+    if ((r.erosionF||"").trim()) lines.push('erosion '+r.erosionF.trim()+'" - front side of row '+n);
+    if ((r.tribarB||"").trim())  lines.push("tribar "+r.tribarB.trim()+"% - back side of row "+n);
+    if ((r.erosionB||"").trim()) lines.push('erosion '+r.erosionB.trim()+'" - back side of row '+n);
+  });
+  room.walkways.forEach((w,idx)=>{
+    if ((w.cracks||"").toString().trim()) lines.push(w.cracks+" cracks - walkway "+(idx+1));
+  });
+  const fw=room.frontWalkway;
+  if ((fw.pullPlugL||"").trim())        lines.push("pull plug: "+fw.pullPlugL.trim()+" (front walkway)");
+  if ((fw.cracksL||"").toString().trim()) lines.push(fw.cracksL+" cracks - front walkway");
+  if ((fw.pullPlugR||"").trim())        lines.push("pull plug: "+fw.pullPlugR.trim()+" (front walkway)");
+  if ((fw.stemwallR||"").trim())        lines.push("stemwall: "+fw.stemwallR.trim()+" (front walkway)");
+  const bw=room.backWalkway;
+  if ((bw.stemwallL||"").trim())        lines.push("stemwall: "+bw.stemwallL.trim()+" (back walkway)");
+  if ((bw.cracksR||"").toString().trim()) lines.push(bw.cracksR+" cracks - back walkway");
+  (room.notes||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(l=>lines.push(l));
+  return lines;
+}
+function roomRows(room){
+  const lines = roomToNoteLines(room);
+  if (lines.length===0) return [{location:room.location, notes:""}];
+  return lines.map((line,i)=>({location: i===0 ? room.location : "", notes:line}));
+}
+
+/* ================================================================== *
+ *  SAVE / LOAD  — saves a self-contained HTML you can reopen anywhere
+ *  (tap the saved file to pick up exactly where you left off — works
+ *   offline on iPad, no separate import step needed)
+ * ================================================================== */
+function downloadBlob(filename, blob){
+  const a=document.createElement("a"), url=URL.createObjectURL(blob);
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url); a.remove();},120);
+}
+async function shareOrDownload(filename, blob, mime){
+  try{
+    const file=new File([blob], filename, {type:mime});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:filename});
+      return "shared";
+    }
+  }catch(e){ if(e && e.name==="AbortError") return "abort"; }
+  downloadBlob(filename, blob);
+  return "download";
+}
+function buildSelfContainedHtml(){
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))));
+  const tag = '<div id="interiorSaved" hidden>'+b64+'</div>\n';
+  const i = PRISTINE_HTML.lastIndexOf("</body>");
+  return i<0 ? PRISTINE_HTML+tag : PRISTINE_HTML.slice(0,i)+tag+PRISTINE_HTML.slice(i);
+}
+async function saveFile(){
+  const fn = "Interior Notes" + (STATE.site? " - "+safeName(STATE.site):"") + ".html";
+  const how = await shareOrDownload(fn, new Blob([buildSelfContainedHtml()],{type:"text/html"}), "text/html");
+  if (how==="shared")        toast("Choose “Save to Files” to keep it");
+  else if (how==="download") toast("Saved "+fn+" — reopen it to resume");
+}
+function openFileDialog(){ $("#fileInput").value=""; $("#fileInput").click(); }
+function handleFile(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const text=reader.result; let data;
+      if (/^\s*\{/.test(text)) data=JSON.parse(text);
+      else{
+        // Parse the saved page as a DOM and read the real #interiorSaved element
+        // (a regex on raw text would match the literal id="interiorSaved" that
+        //  appears inside this script's own source, before the real data div).
+        const node=new DOMParser().parseFromString(text,"text/html").getElementById("interiorSaved");
+        if(!node || !node.textContent.trim()) throw new Error("No saved Interior Notes found in that file");
+        data=JSON.parse(decodeURIComponent(escape(atob(node.textContent.trim()))));
+      }
+      if (!data || !data.order) throw new Error("Not an Interior Notes file");
+      deserialize(data); showForm(); toast("Loaded "+file.name);
+    }catch(e){ alert("Could not open that file:\n"+e.message); }
+  };
+  reader.readAsText(file);
+}
+
+/* ================================================================== *
+ *  PRINT  (clean report of every barn)
+ * ================================================================== */
+function buildPrint(){
+  const root=$("#printArea"); root.innerHTML="";
+  STATE.order.forEach(id=>{
+    const barn=STATE.barns[id];
+    const sec=el("div",{class:"pbarn"});
+    sec.appendChild(el("h2",{text:titleFor(barn)}));
+    if ((barn.subtitle||"").trim()) sec.appendChild(el("div",{class:"psub",text:barn.subtitle.trim()}));
+    sec.appendChild(el("div",{class:"psite",text:subLine()}));
+
+    (barn.general||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+      sec.appendChild(el("div",{class:"pgenline",text:line}));
+    });
+
+    const tbl=el("table",{class:"ptab"});
+    tbl.appendChild(el("tr",{},[el("th",{class:"lcol",text:"Location"}),el("th",{text:"Notes"})]));
+    const isFarrowing = BTYPE[barn.type].farrowing;
+    const items = isFarrowing ? barn.rooms.filter(r=>!roomEmpty(r)) : barn.sections.filter(s=>!sectionEmpty(s));
+    const rowsOf = isFarrowing ? roomRows : sectionRows;
+    if (items.length===0) tbl.appendChild(el("tr",{},[el("td",{class:"lcol",text:"—"}),el("td",{text:"(no entries)"})]));
+    items.forEach(x=> rowsOf(x).forEach(row=>{
+      tbl.appendChild(el("tr",{},[el("td",{class:"lcol",text:row.location}),el("td",{text:row.notes})]));
+    }));
+    sec.appendChild(tbl);
+    root.appendChild(sec);
+  });
+}
+function printReport(){ buildPrint(); window.print(); }
+
+/* ================================================================== *
+ *  EXCEL EXPORT  (real multi-sheet .xlsx, one sheet per barn, no
+ *  libraries — matches the layout of the original workbooks)
+ * ================================================================== */
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_TABLE[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder();
+  const u16=n=>[n&0xFF,(n>>>8)&0xFF];
+  const u32=n=>[n&0xFF,(n>>>8)&0xFF,(n>>>16)&0xFF,(n>>>24)&0xFF];
+  const parts=[], central=[]; let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name), data=f.data, crc=crc32(data);
+    const lh=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
+    parts.push(lh,name,data);
+    central.push({rec:new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset))),name});
+    offset+=lh.length+name.length+data.length;
+  }
+  const cdStart=offset; let cdSize=0;
+  for(const c of central){ parts.push(c.rec,c.name); cdSize+=c.rec.length+c.name.length; }
+  parts.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),
+    u32(cdSize),u32(cdStart),u16(0))));
+  let total=0; for(const p of parts) total+=p.length;
+  const out=new Uint8Array(total); let pos=0;
+  for(const p of parts){ out.set(p,pos); pos+=p.length; }
+  return out;
+}
+const xesc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const enc=new TextEncoder();
+const part=(name,str)=>({name,data:enc.encode(str)});
+function cell(ref,s,text){
+  return `<c r="${ref}"${s!=null?` s="${s}"`:""} t="inlineStr"><is><t xml:space="preserve">${xesc(text)}</t></is></c>`;
+}
+// Excel sheet-name rules: <=31 chars, no \ / ? * [ ] :, unique (case-insensitive)
+function uniqueSheetNames(names){
+  const used=new Set(), out=[];
+  names.forEach(raw=>{
+    let n=(raw||"Sheet").replace(/[\\\/\?\*\[\]:]/g,"-").slice(0,31).trim() || "Sheet";
+    let base=n, i=1;
+    while(used.has(n.toLowerCase())){ const suf=" ("+(++i)+")"; n=base.slice(0,31-suf.length)+suf; }
+    used.add(n.toLowerCase()); out.push(n);
+  });
+  return out;
+}
+const STYLES_XML =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="5">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+function sheetXml(id){
+  const barn=STATE.barns[id];
+  const rowsXml=[]; const merges=[]; let r=0;
+  const push=(cells)=>{ r++; rowsXml.push(`<row r="${r}">${cells}</row>`); return r; };
+  const mergeFull=(rr)=>merges.push(`A${rr}:B${rr}`);
+
+  mergeFull(push(cell(`A${r+1}`,1, titleFor(barn))));                      // title (bold 14)
+  if ((barn.subtitle||"").trim()) mergeFull(push(cell(`A${r+1}`,4, barn.subtitle.trim())));  // nickname (bold 11)
+  push("");                                                                 // blank
+
+  const genLines=(barn.general||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  genLines.forEach(line=> mergeFull(push(cell(`A${r+1}`,0,line))));
+  if (genLines.length) push("");                                           // blank after general notes
+
+  push(cell(`A${r+1}`,2,"Location")+cell(`B${r+1}`,2,"Notes"));            // header
+
+  const isFarrowing = BTYPE[barn.type].farrowing;
+  const items = isFarrowing ? barn.rooms.filter(x=>!roomEmpty(x)) : barn.sections.filter(x=>!sectionEmpty(x));
+  const rowsOf = isFarrowing ? roomRows : sectionRows;
+  if (items.length===0) push(cell(`A${r+1}`,3,"")+cell(`B${r+1}`,3,""));
+  items.forEach(x=> rowsOf(x).forEach(row=>{
+    push(cell(`A${r+1}`,3,row.location)+cell(`B${r+1}`,3,row.notes));
+  }));
+
+  const mc = merges.length? `<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>`:"";
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="2" width="72" customWidth="1"/></cols><sheetData>${rowsXml.join("")}</sheetData>${mc}</worksheet>`;
+}
+
+function exportXlsx(){
+  const keys=STATE.order;
+  const sheetNames=uniqueSheetNames(keys.map(id=>STATE.barns[id].name));
+  const files=[];
+  keys.forEach((id,i)=> files.push(part(`xl/worksheets/sheet${i+1}.xml`, sheetXml(id))));
+  files.push(part("xl/styles.xml", STYLES_XML));
+
+  const sheetsTags = keys.map((id,i)=>`<sheet name="${xesc(sheetNames[i])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("");
+  files.push(part("xl/workbook.xml",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheetsTags}</sheets></workbook>`));
+
+  const relRows = keys.map((id,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("");
+  const stylesRid = "rId"+(keys.length+1);
+  files.push(part("xl/_rels/workbook.xml.rels",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relRows}<Relationship Id="${stylesRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`));
+
+  const overrides = keys.map((id,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
+  files.push(part("[Content_Types].xml",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${overrides}</Types>`));
+
+  files.push(part("_rels/.rels",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`));
+
+  const zip = zipStore(files);
+  const fn = "Interior Notes" + (STATE.site? " - "+safeName(STATE.site):"") + ".xlsx";
+  shareOrDownload(fn, new Blob([zip],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  toast("Exported "+fn);
+  return zip;
+}
+
+/* ================================================================== *
+ *  WIRE-UP
+ * ================================================================== */
+function capturePristine(){
+  const root=document.documentElement.cloneNode(true);
+  const s=root.querySelector("#interiorSaved"); if(s) s.remove();
+  PRISTINE_HTML = "<!DOCTYPE html>\n"+root.outerHTML;
+}
+
+function init(){
+  capturePristine();
+  buildSetup();
+  $("#startBtn").addEventListener("click", startFromSetup);
+  $("#loadFileBtn").addEventListener("click", openFileDialog);
+  $("#setupBtn").addEventListener("click", showSetup);
+  $("#saveBtn").addEventListener("click", saveFile);
+  $("#openBtn").addEventListener("click", openFileDialog);
+  $("#printBtn").addEventListener("click", printReport);
+  $("#xlsxBtn").addEventListener("click", ()=>exportXlsx());
+  $("#fileInput").addEventListener("change", e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+  document.addEventListener("click",()=>document.querySelectorAll(".addmenu.open").forEach(m=>m.classList.remove("open")));
+
+  // When served over http(s) with a sibling sw.js, register it for offline use.
+  // No-op when opened straight from Files (protocol is file:), so nothing breaks there.
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+
+  window.__interior = { STATE:()=>STATE, exportXlsx, serialize, deserialize, startFromSetup,
+                        showForm, buildPrint, addInstance, duplicateActive, addSection, saveFile, buildSelfContainedHtml };
+
+  // If this file was saved with notes embedded, restore them and jump to the form.
+  const embedded=document.getElementById("interiorSaved");
+  if (embedded && embedded.textContent.trim()){
+    try{
+      const data=JSON.parse(decodeURIComponent(escape(atob(embedded.textContent.trim()))));
+      if (data && data.order){ deserialize(data); showForm(); return; }
+    }catch(e){/* fall through to normal start */}
+  }
+
+  // Otherwise, offer to resume the last autosaved session.
+  try{
+    const raw=localStorage.getItem(AUTOSAVE_KEY);
+    if (raw){
+      const data=JSON.parse(raw);
+      if (data && data.order && data.order.length){
+        const names=data.order.map(id=>{ const b=data.barns&&data.barns[id]; return (b&&b.name) || (BTYPE[id]?BTYPE[id].label:id); }).join(", ");
+        $("#resumeMeta").textContent =
+          (data.site?("Site "+data.site+" · "):"") + names +
+          (data.savedAt?(" · "+new Date(data.savedAt).toLocaleString()):"");
+        $("#resumeBox").style.display="block";
+        $("#resumeBtn").addEventListener("click",()=>{ deserialize(data); showForm(); });
+        $("#resumeDiscard").addEventListener("click",()=>{ localStorage.removeItem(AUTOSAVE_KEY); $("#resumeBox").style.display="none"; });
+      }
+    }
+  }catch(e){/* ignore */}
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
