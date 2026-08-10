@@ -74,6 +74,9 @@
   .field label{display:block;font-weight:600;margin-bottom:7px}
   .field .hint{font-weight:400;color:var(--muted);font-size:13px}
   .sublabel{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-bottom:5px}
+  .ckrow{margin:6px 0}
+  .ckrow label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;cursor:pointer}
+  .ckrow input[type=checkbox]{width:17px;height:17px;accent-color:var(--brand)}
   input.text{
     width:100%;padding:11px 12px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;
   }
@@ -216,8 +219,13 @@
   .unitfield{display:flex;align-items:center;gap:7px}
   .unitfield input{flex:1;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px}
   .unitfield .unit{font-size:12.5px;color:var(--muted);font-weight:700;flex:none}
-  .walkwayblock{border:1px dashed var(--line-strong);border-radius:8px;padding:10px 14px;background:#f7f9fb;max-width:220px}
-  .walkwayblock-title{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+  .walkwayslot{border:1px dashed var(--line-strong);border-radius:8px;padding:8px 14px;background:#f7f9fb}
+  .walkwayslot.active{border-style:solid;border-color:var(--line);background:#fff}
+  .walkwayslot-head{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .walkwayslot-head input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand);flex:none}
+  .walkwayslot-fields{display:none}
+  .walkwayslot.active .walkwayslot-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+  @media(max-width:480px){.walkwayslot.active .walkwayslot-fields{grid-template-columns:1fr}}
   .rowcountctl{display:flex;gap:8px;margin-top:10px}
   .rc-btn{
     border:1px solid var(--line);background:#fff;color:var(--brand);font-size:12.5px;font-weight:600;
@@ -320,6 +328,13 @@
           <input class="text" id="farrowRowsInput" type="number" min="0" inputmode="numeric" placeholder="e.g. 4">
         </div>
       </div>
+
+      <label class="sublabel" style="margin-top:14px">Walkway layout <span class="hint">(check any that apply — each room can still be adjusted individually)</span></label>
+      <div class="ckrow"><label><input type="checkbox" id="farrowWalkwayPairs" checked> Between each row-pair (the default layout)</label></div>
+      <div class="ckrow"><label><input type="checkbox" id="farrowWalkwayEvery"> Between every row</label></div>
+      <div class="ckrow"><label><input type="checkbox" id="farrowWalkwayOuter"> Outside the outer rows (both ends)</label></div>
+
+      <div class="ckrow" style="margin-top:10px"><label><input type="checkbox" id="farrowIsoInput"> Include an Iso room</label></div>
     </div>
     <div class="setup-note">Tip: you can still add, duplicate, rename or remove barns once you’re in the form.</div>
 
@@ -383,7 +398,10 @@ const AUTOSAVE_KEY = "interiorNotes.autosave.v1";
  *  observation per line, exactly like the source workbooks (blank
  *  Location = a continuation row under the same heading).
  * ------------------------------------------------------------------ */
-let STATE = { site:"", date:"", inspector:"", farrowRooms:0, farrowRows:0, order:[], barns:{}, active:null };
+let STATE = { site:"", date:"", inspector:"",
+  farrowRooms:0, farrowRows:0, farrowIso:false,
+  farrowWalkwayLayout:{pairs:true, everyRow:false, outerEnds:false},
+  order:[], barns:{}, active:null };
 let PRISTINE_HTML = "";           // clean copy of this page, captured at load, used for "Save"
 let _sid = 1, _lid = 1, _bid = 1, _roomId = 1;
 // Wall-type barns: each section (a wall) holds an ordered list of
@@ -397,38 +415,62 @@ const DEFAULT_WALLS = ["East Wall","North Wall","West Wall","South Wall"];
 
 // Farrowing barns: each room is a structured template (matching the JEG
 // farrowing field-note sheet) rather than freeform lines — Tribar (%) and
-// Erosion (inches) per row, front/back side of each row, a crack count per
-// walkway between row-pairs, front/back walkway pull-plug/stemwall/cracks,
-// and a catch-all "General room notes" box at the end.
+// Erosion (inches) per row, front/back side of each row, front/back
+// walkway pull-plug/stemwall/cracks/erosion, and a catch-all "General
+// room notes" box at the end.
 const newRoomRow = ()=>({tribarF:"", erosionF:"", tribarB:"", erosionB:""});
-// Walkways run between row-pairs (1&2, 3&4, …) — same pairing as the
-// reference print form: one walkway after every odd row that isn't the last.
-function computeWalkwayCount(rowCount){
-  let n=0; for(let i=1;i<rowCount;i++) if(i%2===1) n++; return n;
+
+// A room's walkways are fully configurable rather than fixed to one layout:
+// there's a "slot" at every possible gap around its rows — before row 1,
+// between each consecutive pair, and after the last row (rowCount+1 slots
+// total) — and any subset can be active/inactive, independently per room.
+// The setup-screen checkboxes just seed a starting pattern (any combination
+// of "between pairs" / "between every row" / "outside the outer rows");
+// each slot can still be toggled by hand afterward.
+const newWalkwaySlot = (active=false)=>({active, cracks:"", erosion:""});
+function defaultWalkwayPositions(rowCount, layout){
+  layout = layout||{};
+  const active = new Set();
+  if (layout.pairs)    for (let i=1;i<rowCount;i++) if (i%2===1) active.add(i);
+  if (layout.everyRow) for (let i=1;i<rowCount;i++) active.add(i);
+  if (layout.outerEnds){ active.add(0); active.add(rowCount); }
+  return active;
 }
+function buildWalkwaySlots(rowCount, layout){
+  const active = defaultWalkwayPositions(rowCount, layout);
+  return Array.from({length:rowCount+1}, (_,i)=>newWalkwaySlot(active.has(i)));
+}
+function walkwaySlotLabel(i, rowCount){
+  if (i===0) return "Outside Row 1";
+  if (i===rowCount) return "Outside Row "+rowCount;
+  return "Between Row "+i+" & "+(i+1);
+}
+
 // "collapsed" is a UI-only convenience (not serialized — see serialize()) so
 // a long list of rooms can be scanned/scrolled quickly.
-function newRoom(location, rowCount, collapsed=false){
+function newRoom(location, rowCount, collapsed=false, walkwayLayout){
   rowCount = Math.max(1, rowCount||4);
   return {
     id:_roomId++, location, collapsed,
     rows: Array.from({length:rowCount}, newRoomRow),
-    walkways: Array.from({length:computeWalkwayCount(rowCount)}, ()=>({cracks:""})),
-    frontWalkway:{pullPlugL:"", cracksL:"", pullPlugR:"", stemwallR:""},
-    backWalkway:{stemwallL:"", cracksR:""},
+    walkwaySlots: buildWalkwaySlots(rowCount, walkwayLayout),
+    frontWalkway:{pullPlugL:"", cracksL:"", erosionL:"", pullPlugR:"", stemwallR:""},
+    backWalkway:{stemwallL:"", cracksR:"", erosionR:""},
     notes:""
   };
 }
 // Does this room have any actual observation data (ignoring Location)? Used
 // for the collapsed-card summary badge, where "Room 3" alone shouldn't read
-// as "has notes" just because it was bulk-seeded with a label.
+// as "has notes" just because it was bulk-seeded with a label. A walkway
+// slot being switched on isn't itself "data" — only counts once it has a
+// crack count or erosion/spalling note, same as everything else here.
 function roomHasObservations(room){
   if ((room.notes||"").trim()) return true;
   if (room.rows.some(r=>r.tribarF.trim()||r.erosionF.trim()||r.tribarB.trim()||r.erosionB.trim())) return true;
-  if (room.walkways.some(w=>(w.cracks||"").toString().trim())) return true;
+  if (room.walkwaySlots.some(w=>w.active && ((w.cracks||"").toString().trim()||(w.erosion||"").toString().trim()))) return true;
   const fw=room.frontWalkway, bw=room.backWalkway;
-  if (fw.pullPlugL.trim()||fw.cracksL.toString().trim()||fw.pullPlugR.trim()||fw.stemwallR.trim()) return true;
-  if (bw.stemwallL.trim()||bw.cracksR.toString().trim()) return true;
+  if (fw.pullPlugL.trim()||fw.cracksL.toString().trim()||fw.erosionL.trim()||fw.pullPlugR.trim()||fw.stemwallR.trim()) return true;
+  if (bw.stemwallL.trim()||bw.cracksR.toString().trim()||bw.erosionR.trim()) return true;
   return false;
 }
 function roomEmpty(room){
@@ -440,16 +482,18 @@ function roomEmpty(room){
 // barns are seeded from the setup screen's "rooms per barn" / "rows per
 // room" fields (STATE.farrowRooms/farrowRows) — Room 1..N, each with that
 // many rows; leaving "rooms per barn" at 0 falls back to the "add a room
-// manually as you go" flow.
-function seedFarrowingRooms(barn, roomCount, rowsPerRoom){
+// manually as you go" flow. An extra "Iso" room is appended when the Iso
+// checkbox is checked, using the same row/walkway layout as the others.
+function seedFarrowingRooms(barn, roomCount, rowsPerRoom, walkwayLayout, includeIso){
   // Bulk-seeded rooms start collapsed (there can be 10-20 of them) so the
   // page is short to scroll; a room added one at a time via "＋ Add room"
   // starts expanded since you're about to fill it in right away.
-  for (let i=1; i<=(roomCount||0); i++) barn.rooms.push(newRoom("Room "+i, rowsPerRoom, true));
+  for (let i=1; i<=(roomCount||0); i++) barn.rooms.push(newRoom("Room "+i, rowsPerRoom, true, walkwayLayout));
+  if (includeIso) barn.rooms.push(newRoom("Iso", rowsPerRoom, true, walkwayLayout));
 }
 const makeBarn = (type,name)=>{
   const barn = { type, name, subtitle:"", general:"", sections:[], rooms:[] };
-  if (BTYPE[type].farrowing) seedFarrowingRooms(barn, STATE.farrowRooms, STATE.farrowRows);
+  if (BTYPE[type].farrowing) seedFarrowingRooms(barn, STATE.farrowRooms, STATE.farrowRows, STATE.farrowWalkwayLayout, STATE.farrowIso);
   else barn.sections = DEFAULT_WALLS.map(w=>newSection(w,[newLine()]));
   return barn;
 };
@@ -533,7 +577,7 @@ function serialize(){
         rooms:(b.rooms||[]).filter(r=>!roomEmpty(r)).map(r=>({
           location:r.location,
           rows:r.rows.map(x=>({tribarF:x.tribarF, erosionF:x.erosionF, tribarB:x.tribarB, erosionB:x.erosionB})),
-          walkways:r.walkways.map(w=>({cracks:w.cracks})),
+          walkwaySlots:r.walkwaySlots.map(w=>({active:w.active, cracks:w.cracks, erosion:w.erosion})),
           frontWalkway:{...r.frontWalkway}, backWalkway:{...r.backWalkway},
           notes:r.notes
         }))
@@ -542,7 +586,10 @@ function serialize(){
   };
 }
 function deserialize(data){
-  STATE = { site:data.site||"", date:data.date||"", inspector:data.inspector||"", order:[], barns:{}, active:null };
+  STATE = { site:data.site||"", date:data.date||"", inspector:data.inspector||"",
+    farrowRooms:0, farrowRows:0, farrowIso:false,
+    farrowWalkwayLayout:{pairs:true, everyRow:false, outerEnds:false},
+    order:[], barns:{}, active:null };
   _bid = 1;
   (data.order||[]).forEach(oldId=>{
     const b = (data.barns && data.barns[oldId]) || {};
@@ -562,16 +609,31 @@ function deserialize(data){
     });
     const rooms = (b.rooms||[]).map(r=>{
       const rowCount = (r.rows||[]).length || Math.max(1, STATE.farrowRows||4);
-      const room = newRoom(r.location||"", rowCount);
+      const room = newRoom(r.location||"", rowCount);   // default (all-inactive) walkwaySlots sized rowCount+1
       (r.rows||[]).forEach((x,i)=>{ if(room.rows[i]) room.rows[i] = {
         tribarF:x.tribarF||"", erosionF:x.erosionF||"", tribarB:x.tribarB||"", erosionB:x.erosionB||""
       };});
-      (r.walkways||[]).forEach((w,i)=>{ if(room.walkways[i]) room.walkways[i] = {cracks:w.cracks||""}; });
+      if (Array.isArray(r.walkwaySlots)){
+        r.walkwaySlots.forEach((w,i)=>{ if(room.walkwaySlots[i]) room.walkwaySlots[i] =
+          {active:!!w.active, cracks:w.cracks||"", erosion:w.erosion||""}; });
+      } else if (Array.isArray(r.walkways)){
+        // Backward compat: the pre-configurable-walkway schema always used the
+        // fixed "between row-pairs" layout with a cracks-only field.
+        let wi=0;
+        for (let i=1;i<rowCount;i++){
+          if (i%2===1 && r.walkways[wi]){
+            if (room.walkwaySlots[i]) room.walkwaySlots[i] = {active:true, cracks:r.walkways[wi].cracks||"", erosion:""};
+            wi++;
+          }
+        }
+      }
       if (r.frontWalkway) room.frontWalkway = {
-        pullPlugL:r.frontWalkway.pullPlugL||"", cracksL:r.frontWalkway.cracksL||"",
+        pullPlugL:r.frontWalkway.pullPlugL||"", cracksL:r.frontWalkway.cracksL||"", erosionL:r.frontWalkway.erosionL||"",
         pullPlugR:r.frontWalkway.pullPlugR||"", stemwallR:r.frontWalkway.stemwallR||""
       };
-      if (r.backWalkway) room.backWalkway = { stemwallL:r.backWalkway.stemwallL||"", cracksR:r.backWalkway.cracksR||"" };
+      if (r.backWalkway) room.backWalkway = {
+        stemwallL:r.backWalkway.stemwallL||"", cracksR:r.backWalkway.cracksR||"", erosionR:r.backWalkway.erosionR||""
+      };
       room.notes = r.notes||"";
       return room;
     });
@@ -647,6 +709,11 @@ function prefillSetup(){
   $("#nameInput").value = STATE.inspector||"";
   $("#farrowRoomsInput").value = STATE.farrowRooms||"";
   $("#farrowRowsInput").value = STATE.farrowRows||"";
+  const wl = STATE.farrowWalkwayLayout||{};
+  $("#farrowWalkwayPairs").checked = !!wl.pairs;
+  $("#farrowWalkwayEvery").checked = !!wl.everyRow;
+  $("#farrowWalkwayOuter").checked = !!wl.outerEnds;
+  $("#farrowIsoInput").checked = !!STATE.farrowIso;
   const counts={};
   STATE.order.forEach(id=>{ const t=STATE.barns[id].type; counts[t]=(counts[t]||0)+1; });
   document.querySelectorAll("#barnList .qtyrow").forEach(row=>{
@@ -693,6 +760,12 @@ function startFromSetup(){
   STATE.inspector = $("#nameInput").value.trim();
   STATE.farrowRooms = parseInt($("#farrowRoomsInput").value,10)||0;
   STATE.farrowRows  = parseInt($("#farrowRowsInput").value,10)||0;
+  STATE.farrowIso   = $("#farrowIsoInput").checked;
+  STATE.farrowWalkwayLayout = {
+    pairs: $("#farrowWalkwayPairs").checked,
+    everyRow: $("#farrowWalkwayEvery").checked,
+    outerEnds: $("#farrowWalkwayOuter").checked
+  };
 
   // Reconcile each type's instance count to the chosen target.
   BARN_TYPES.forEach(tp=>{
@@ -743,7 +816,7 @@ function addInstance(type){
 function cloneRoom(r){
   const nr = newRoom(r.location, r.rows.length, r.collapsed);
   nr.rows = r.rows.map(x=>({...x}));
-  nr.walkways = r.walkways.map(w=>({...w}));
+  nr.walkwaySlots = r.walkwaySlots.map(w=>({...w}));
   nr.frontWalkway = {...r.frontWalkway};
   nr.backWalkway = {...r.backWalkway};
   nr.notes = r.notes;
@@ -879,7 +952,7 @@ function renderPanel(){
 
   panel.appendChild(el("div",{class:"footnote"},[
     el("span",{text: isFarrowing
-      ? "➕ Add a room for each one you inspect (auto-numbered — rename if needed). Fill in Tribar (%) and Erosion (in) per row, walkway crack counts, and the front/back walkway fields — anything else goes in General room notes at the bottom."
+      ? "➕ Add a room for each one you inspect (auto-numbered — rename if needed). Fill in Tribar (%) and Erosion (in) per row. Check the box on any walkway gap that applies to switch on its Cracks/Erosion fields — anything else goes in General room notes at the bottom."
       : "➕ The four walls are pre-listed — a new box appears automatically as you type each observation. Delete any that don’t apply, or add another location (ceiling, curtain, etc.)."})
   ]));
   updateSectionCount();
@@ -995,10 +1068,27 @@ function buildRowBlock(rowNum, r, onChange){
   block.appendChild(grid);
   return block;
 }
-function buildWalkwayBlock(w, num, onChange){
-  const block = el("div",{class:"walkwayblock"});
-  block.appendChild(el("div",{class:"walkwayblock-title",text:"Walkway "+num}));
-  block.appendChild(fieldBlock("Cracks", numberInput(w.cracks, v=>{ w.cracks=v; onChange(); })));
+// A single togglable walkway position (before row 1 / between two rows /
+// after the last row). Checking it on reveals Cracks (a number) and an
+// Erosion/spalling field; unchecking hides them without discarding
+// whatever was typed, in case it gets switched back on.
+function buildWalkwaySlotBlock(slot, label, onChange){
+  const block = el("div",{class:"walkwayslot"+(slot.active?" active":"")});
+  const cb = el("input",{type:"checkbox"});
+  cb.checked = !!slot.active;
+  const head = el("label",{class:"walkwayslot-head"},[cb, el("span",{text:label})]);
+  block.appendChild(head);
+
+  const fields = el("div",{class:"walkwayslot-fields"});
+  fields.appendChild(fieldBlock("Cracks", numberInput(slot.cracks, v=>{ slot.cracks=v; onChange(); })));
+  fields.appendChild(fieldBlock("Erosion / spalling", unitInput(slot.erosion, v=>{ slot.erosion=v; onChange(); }, "in", "e.g. spalled or 1/4")));
+  block.appendChild(fields);
+
+  cb.addEventListener("change", ()=>{
+    slot.active = cb.checked;
+    block.classList.toggle("active", slot.active);
+    onChange();
+  });
   return block;
 }
 function buildFrontBackWalkway(room, onChange){
@@ -1010,6 +1100,7 @@ function buildFrontBackWalkway(room, onChange){
   const fCol1 = el("div");
   fCol1.appendChild(fieldBlock("Pull plug", textInput(room.frontWalkway.pullPlugL, v=>{ room.frontWalkway.pullPlugL=v; onChange(); })));
   fCol1.appendChild(fieldBlock("Cracks", numberInput(room.frontWalkway.cracksL, v=>{ room.frontWalkway.cracksL=v; onChange(); })));
+  fCol1.appendChild(fieldBlock("Erosion / spalling", unitInput(room.frontWalkway.erosionL, v=>{ room.frontWalkway.erosionL=v; onChange(); }, "in", "e.g. spalled or 1/4")));
   const fCol2 = el("div");
   fCol2.appendChild(fieldBlock("Pull plug", textInput(room.frontWalkway.pullPlugR, v=>{ room.frontWalkway.pullPlugR=v; onChange(); })));
   fCol2.appendChild(fieldBlock("Stemwall", textInput(room.frontWalkway.stemwallR, v=>{ room.frontWalkway.stemwallR=v; onChange(); })));
@@ -1023,6 +1114,7 @@ function buildFrontBackWalkway(room, onChange){
   bCol1.appendChild(fieldBlock("Stemwall", textInput(room.backWalkway.stemwallL, v=>{ room.backWalkway.stemwallL=v; onChange(); })));
   const bCol2 = el("div");
   bCol2.appendChild(fieldBlock("Cracks", numberInput(room.backWalkway.cracksR, v=>{ room.backWalkway.cracksR=v; onChange(); })));
+  bCol2.appendChild(fieldBlock("Erosion / spalling", unitInput(room.backWalkway.erosionR, v=>{ room.backWalkway.erosionR=v; onChange(); }, "in", "e.g. spalled or 1/4")));
   brow.appendChild(bCol1); brow.appendChild(bCol2);
   back.appendChild(brow);
 
@@ -1038,34 +1130,35 @@ function buildRoomNotes(room, onChange){
   wrap.appendChild(ta);
   return wrap;
 }
+// Renders a walkway-slot block before row 1, between every consecutive pair
+// of rows, and after the last row (rowCount+1 slots total) — each
+// individually toggleable, so any layout (or combination of layouts) is
+// just "check whichever gaps have a walkway."
 function roomRowCountControls(barn, room, rowsWrap, refreshCard){
   const wrap = el("div",{class:"rowcountctl"});
   const addRow = el("button",{class:"rc-btn",text:"＋ Add row"});
   const delRow = el("button",{class:"rc-btn",text:"− Remove last row"});
+  const onChange = ()=>{ refreshCard(); autosave(); };
   const rerender = ()=>{
     rowsWrap.innerHTML="";
-    let wIdx=0;
+    const n = room.rows.length;
+    rowsWrap.appendChild(buildWalkwaySlotBlock(room.walkwaySlots[0], walkwaySlotLabel(0,n), onChange));
     room.rows.forEach((r,idx)=>{
-      const rowNum=idx+1;
-      rowsWrap.appendChild(buildRowBlock(rowNum, r, ()=>{ refreshCard(); autosave(); }));
-      if (rowNum < room.rows.length && rowNum%2===1){
-        const w = room.walkways[wIdx]; wIdx++;
-        if (w) rowsWrap.appendChild(buildWalkwayBlock(w, wIdx, ()=>{ refreshCard(); autosave(); }));
-      }
+      const rowNum = idx+1;
+      rowsWrap.appendChild(buildRowBlock(rowNum, r, onChange));
+      rowsWrap.appendChild(buildWalkwaySlotBlock(room.walkwaySlots[rowNum], walkwaySlotLabel(rowNum,n), onChange));
     });
     delRow.disabled = room.rows.length<=1;
   };
   addRow.addEventListener("click", ()=>{
     room.rows.push(newRoomRow());
-    const want = computeWalkwayCount(room.rows.length);
-    while (room.walkways.length < want) room.walkways.push({cracks:""});
+    room.walkwaySlots.push(newWalkwaySlot(false));   // new gap at the end starts inactive
     rerender(); refreshCard(); autosave();
   });
   delRow.addEventListener("click", ()=>{
     if (room.rows.length<=1) return;
     room.rows.pop();
-    const want = computeWalkwayCount(room.rows.length);
-    while (room.walkways.length > want) room.walkways.pop();
+    room.walkwaySlots.pop();
     rerender(); refreshCard(); autosave();
   });
   wrap.appendChild(addRow); wrap.appendChild(delRow);
@@ -1161,17 +1254,30 @@ function roomToNoteLines(room){
     if ((r.tribarB||"").trim())  lines.push("tribar "+r.tribarB.trim()+"% - back side of row "+n);
     if ((r.erosionB||"").trim()) lines.push('erosion '+r.erosionB.trim()+'" - back side of row '+n);
   });
-  room.walkways.forEach((w,idx)=>{
-    if ((w.cracks||"").toString().trim()) lines.push(w.cracks+" cracks - walkway "+(idx+1));
+  // Only active walkway slots with something actually filled in get a
+  // number, in position order — matching the source workbooks' plain
+  // sequential "walkway 1, walkway 2, …" style regardless of where along
+  // the room those walkways physically sit.
+  let wn=0;
+  room.walkwaySlots.forEach(w=>{
+    if (!w.active) return;
+    const hasCracks = (w.cracks||"").toString().trim();
+    const hasErosion = (w.erosion||"").toString().trim();
+    if (!hasCracks && !hasErosion) return;
+    wn++;
+    if (hasCracks)  lines.push(w.cracks+" cracks - walkway "+wn);
+    if (hasErosion) lines.push('erosion '+w.erosion.toString().trim()+'" - walkway '+wn);
   });
   const fw=room.frontWalkway;
   if ((fw.pullPlugL||"").trim())        lines.push("pull plug: "+fw.pullPlugL.trim()+" (front walkway)");
   if ((fw.cracksL||"").toString().trim()) lines.push(fw.cracksL+" cracks - front walkway");
+  if ((fw.erosionL||"").trim())         lines.push('erosion '+fw.erosionL.trim()+'" - front walkway');
   if ((fw.pullPlugR||"").trim())        lines.push("pull plug: "+fw.pullPlugR.trim()+" (front walkway)");
   if ((fw.stemwallR||"").trim())        lines.push("stemwall: "+fw.stemwallR.trim()+" (front walkway)");
   const bw=room.backWalkway;
   if ((bw.stemwallL||"").trim())        lines.push("stemwall: "+bw.stemwallL.trim()+" (back walkway)");
   if ((bw.cracksR||"").toString().trim()) lines.push(bw.cracksR+" cracks - back walkway");
+  if ((bw.erosionR||"").trim())         lines.push('erosion '+bw.erosionR.trim()+'" - back walkway');
   (room.notes||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(l=>lines.push(l));
   return lines;
 }
