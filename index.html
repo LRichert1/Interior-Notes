@@ -77,6 +77,27 @@
   .ckrow{margin:6px 0}
   .ckrow label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;cursor:pointer}
   .ckrow input[type=checkbox]{width:17px;height:17px;accent-color:var(--brand)}
+
+  /* ---------- Setup-screen walkway picker ---------- */
+  .walkwaypicker{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfcfd}
+  .walkwaypicker-hint{color:var(--muted);font-size:13.5px;padding:6px 2px}
+  .wp-row{
+    background:#eef2f5;border:1px solid var(--line-strong);border-radius:6px;
+    padding:9px 12px;font-size:13px;font-weight:700;color:var(--ink);text-align:center;
+  }
+  .wp-gap{
+    display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;
+    min-height:22px;margin:3px 0;border-radius:6px;
+    border:1.5px dashed var(--line-strong);background:transparent;transition:.12s;
+  }
+  .wp-gap:hover{border-color:var(--brand);background:var(--brand-50)}
+  .wp-gap-label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:4px 0}
+  .wp-gap:hover .wp-gap-label{color:var(--brand)}
+  .wp-gap.active{
+    border-style:solid;border-color:var(--brand);min-height:30px;
+    background:repeating-linear-gradient(45deg, var(--brand-50), var(--brand-50) 6px, #fff 6px, #fff 12px);
+  }
+  .wp-gap.active .wp-gap-label{color:var(--brand-700)}
   input.text{
     width:100%;padding:11px 12px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;
   }
@@ -329,12 +350,10 @@
         </div>
       </div>
 
-      <label class="sublabel" style="margin-top:14px">Walkway layout <span class="hint">(check any that apply — each room can still be adjusted individually)</span></label>
-      <div class="ckrow"><label><input type="checkbox" id="farrowWalkwayPairs" checked> Between each row-pair (the default layout)</label></div>
-      <div class="ckrow"><label><input type="checkbox" id="farrowWalkwayEvery"> Between every row</label></div>
-      <div class="ckrow"><label><input type="checkbox" id="farrowWalkwayOuter"> Outside the outer rows (both ends)</label></div>
+      <label class="sublabel" style="margin-top:14px">Walkway layout <span class="hint">(tap a gap to add/remove a walkway there — each room can still be adjusted individually)</span></label>
+      <div id="farrowWalkwayPicker" class="walkwaypicker"></div>
 
-      <div class="ckrow" style="margin-top:10px"><label><input type="checkbox" id="farrowIsoInput"> Include an Iso room</label></div>
+      <div class="ckrow" style="margin-top:14px"><label><input type="checkbox" id="farrowIsoInput"> Include an Iso room</label></div>
     </div>
     <div class="setup-note">Tip: you can still add, duplicate, rename or remove barns once you’re in the form.</div>
 
@@ -400,7 +419,7 @@ const AUTOSAVE_KEY = "interiorNotes.autosave.v1";
  * ------------------------------------------------------------------ */
 let STATE = { site:"", date:"", inspector:"",
   farrowRooms:0, farrowRows:0, farrowIso:false,
-  farrowWalkwayLayout:{pairs:true, everyRow:false, outerEnds:false},
+  farrowWalkwaySlots:[],   // array of booleans, length = farrowRows+1 — set by the setup-screen picker
   order:[], barns:{}, active:null };
 let PRISTINE_HTML = "";           // clean copy of this page, captured at load, used for "Save"
 let _sid = 1, _lid = 1, _bid = 1, _roomId = 1;
@@ -424,21 +443,24 @@ const newRoomRow = ()=>({tribarF:"", erosionF:"", tribarB:"", erosionB:""});
 // there's a "slot" at every possible gap around its rows — before row 1,
 // between each consecutive pair, and after the last row (rowCount+1 slots
 // total) — and any subset can be active/inactive, independently per room.
-// The setup-screen checkboxes just seed a starting pattern (any combination
-// of "between pairs" / "between every row" / "outside the outer rows");
-// each slot can still be toggled by hand afterward.
+// The setup screen's visual picker sets a starting pattern (a plain array of
+// booleans, one per slot); each slot can still be toggled by hand afterward,
+// per room, in the form itself.
 const newWalkwaySlot = (active=false)=>({active, cracks:"", erosion:""});
-function defaultWalkwayPositions(rowCount, layout){
-  layout = layout||{};
-  const active = new Set();
-  if (layout.pairs)    for (let i=1;i<rowCount;i++) if (i%2===1) active.add(i);
-  if (layout.everyRow) for (let i=1;i<rowCount;i++) active.add(i);
-  if (layout.outerEnds){ active.add(0); active.add(rowCount); }
-  return active;
+// Used only to seed a sensible starting picture (the "between row-pairs"
+// pattern) when the setup-screen picker first appears or grows — not exposed
+// as a UI choice anymore, just a reasonable default the user can click to change.
+function defaultWalkwayPattern(rowCount){
+  const pattern = [];
+  for (let i=0;i<=rowCount;i++) pattern.push(i>=1 && i<rowCount && i%2===1);
+  return pattern;
 }
-function buildWalkwaySlots(rowCount, layout){
-  const active = defaultWalkwayPositions(rowCount, layout);
-  return Array.from({length:rowCount+1}, (_,i)=>newWalkwaySlot(active.has(i)));
+// `pattern` is a plain array of booleans, one per slot (length rowCount+1).
+// Shorter/missing entries default to false so this is safe to call with a
+// pattern sized for a different row count too.
+function buildWalkwaySlots(rowCount, pattern){
+  pattern = pattern||[];
+  return Array.from({length:rowCount+1}, (_,i)=>newWalkwaySlot(pattern[i]===true));
 }
 function walkwaySlotLabel(i, rowCount){
   if (i===0) return "Outside Row 1";
@@ -448,12 +470,12 @@ function walkwaySlotLabel(i, rowCount){
 
 // "collapsed" is a UI-only convenience (not serialized — see serialize()) so
 // a long list of rooms can be scanned/scrolled quickly.
-function newRoom(location, rowCount, collapsed=false, walkwayLayout){
+function newRoom(location, rowCount, collapsed=false, walkwayPattern){
   rowCount = Math.max(1, rowCount||4);
   return {
     id:_roomId++, location, collapsed,
     rows: Array.from({length:rowCount}, newRoomRow),
-    walkwaySlots: buildWalkwaySlots(rowCount, walkwayLayout),
+    walkwaySlots: buildWalkwaySlots(rowCount, walkwayPattern),
     frontWalkway:{pullPlugL:"", cracksL:"", erosionL:"", pullPlugR:"", stemwallR:""},
     backWalkway:{stemwallL:"", cracksR:"", erosionR:""},
     notes:""
@@ -484,16 +506,16 @@ function roomEmpty(room){
 // many rows; leaving "rooms per barn" at 0 falls back to the "add a room
 // manually as you go" flow. An extra "Iso" room is appended when the Iso
 // checkbox is checked, using the same row/walkway layout as the others.
-function seedFarrowingRooms(barn, roomCount, rowsPerRoom, walkwayLayout, includeIso){
+function seedFarrowingRooms(barn, roomCount, rowsPerRoom, walkwayPattern, includeIso){
   // Bulk-seeded rooms start collapsed (there can be 10-20 of them) so the
   // page is short to scroll; a room added one at a time via "＋ Add room"
   // starts expanded since you're about to fill it in right away.
-  for (let i=1; i<=(roomCount||0); i++) barn.rooms.push(newRoom("Room "+i, rowsPerRoom, true, walkwayLayout));
-  if (includeIso) barn.rooms.push(newRoom("Iso", rowsPerRoom, true, walkwayLayout));
+  for (let i=1; i<=(roomCount||0); i++) barn.rooms.push(newRoom("Room "+i, rowsPerRoom, true, walkwayPattern));
+  if (includeIso) barn.rooms.push(newRoom("Iso", rowsPerRoom, true, walkwayPattern));
 }
 const makeBarn = (type,name)=>{
   const barn = { type, name, subtitle:"", general:"", sections:[], rooms:[] };
-  if (BTYPE[type].farrowing) seedFarrowingRooms(barn, STATE.farrowRooms, STATE.farrowRows, STATE.farrowWalkwayLayout, STATE.farrowIso);
+  if (BTYPE[type].farrowing) seedFarrowingRooms(barn, STATE.farrowRooms, STATE.farrowRows, STATE.farrowWalkwaySlots, STATE.farrowIso);
   else barn.sections = DEFAULT_WALLS.map(w=>newSection(w,[newLine()]));
   return barn;
 };
@@ -587,8 +609,7 @@ function serialize(){
 }
 function deserialize(data){
   STATE = { site:data.site||"", date:data.date||"", inspector:data.inspector||"",
-    farrowRooms:0, farrowRows:0, farrowIso:false,
-    farrowWalkwayLayout:{pairs:true, everyRow:false, outerEnds:false},
+    farrowRooms:0, farrowRows:0, farrowIso:false, farrowWalkwaySlots:[],
     order:[], barns:{}, active:null };
   _bid = 1;
   (data.order||[]).forEach(oldId=>{
@@ -680,8 +701,10 @@ function buildSetup(){
   });
   if(!$("#dateInput").value) $("#dateInput").value = todayIso();
   $("#siteInput").addEventListener("input", refreshStart);
+  $("#farrowRowsInput").addEventListener("input", renderWalkwayPicker);
   refreshStart();
   updateFarrowingFieldVisibility();
+  renderWalkwayPicker();
 }
 function farrowingCount(){
   const row = document.querySelector('#barnList .qtyrow[data-type="Farrowing"]');
@@ -689,6 +712,50 @@ function farrowingCount(){
 }
 function updateFarrowingFieldVisibility(){
   $("#farrowingSetupField").style.display = farrowingCount()>0 ? "block" : "none";
+}
+function farrowRowsValue(){ return parseInt($("#farrowRowsInput").value,10)||0; }
+// Keeps STATE.farrowWalkwaySlots in step with the current "rows per room"
+// value: grows by seeding new gaps with the between-row-pairs default,
+// shrinks by truncating from the end — same "grow/shrink at the end,
+// never disturb what's already there" approach as a room's own row list.
+function ensureWalkwaySlotsSize(rowCount){
+  const want = rowCount+1;
+  const cur = STATE.farrowWalkwaySlots||[];
+  if (cur.length===want) return cur;
+  if (cur.length>want) return cur.slice(0,want);
+  const seed = defaultWalkwayPattern(rowCount);
+  const next = cur.slice();
+  while (next.length<want) next.push(seed[next.length]===true);
+  return next;
+}
+// The visual walkway picker: a vertical stack of Row blocks with a
+// clickable gap above/below/between every one of them — tap a gap to
+// toggle a walkway there. Rebuilds whenever "Rows per room" changes.
+function renderWalkwayPicker(){
+  const wrap = $("#farrowWalkwayPicker"); if(!wrap) return;
+  const rowCount = farrowRowsValue();
+  wrap.innerHTML = "";
+  if (rowCount<=0){
+    wrap.appendChild(el("div",{class:"walkwaypicker-hint",text:"Enter rows per room above to lay out walkways."}));
+    return;
+  }
+  STATE.farrowWalkwaySlots = ensureWalkwaySlotsSize(rowCount);
+  const slots = STATE.farrowWalkwaySlots;
+  const buildGap = (i)=>{
+    const gap = el("div",{class:"wp-gap"+(slots[i]?" active":""), title:walkwaySlotLabel(i,rowCount)});
+    gap.appendChild(el("span",{class:"wp-gap-label",text:slots[i]?"Walkway":"＋ Walkway"}));
+    gap.addEventListener("click", ()=>{
+      slots[i] = !slots[i];
+      gap.classList.toggle("active", slots[i]);
+      gap.querySelector(".wp-gap-label").textContent = slots[i] ? "Walkway" : "＋ Walkway";
+    });
+    return gap;
+  };
+  wrap.appendChild(buildGap(0));
+  for (let i=1;i<=rowCount;i++){
+    wrap.appendChild(el("div",{class:"wp-row",text:"Row "+i}));
+    wrap.appendChild(buildGap(i));
+  }
 }
 function setupCounts(){
   const m={};
@@ -709,11 +776,8 @@ function prefillSetup(){
   $("#nameInput").value = STATE.inspector||"";
   $("#farrowRoomsInput").value = STATE.farrowRooms||"";
   $("#farrowRowsInput").value = STATE.farrowRows||"";
-  const wl = STATE.farrowWalkwayLayout||{};
-  $("#farrowWalkwayPairs").checked = !!wl.pairs;
-  $("#farrowWalkwayEvery").checked = !!wl.everyRow;
-  $("#farrowWalkwayOuter").checked = !!wl.outerEnds;
   $("#farrowIsoInput").checked = !!STATE.farrowIso;
+  renderWalkwayPicker();
   const counts={};
   STATE.order.forEach(id=>{ const t=STATE.barns[id].type; counts[t]=(counts[t]||0)+1; });
   document.querySelectorAll("#barnList .qtyrow").forEach(row=>{
@@ -761,11 +825,9 @@ function startFromSetup(){
   STATE.farrowRooms = parseInt($("#farrowRoomsInput").value,10)||0;
   STATE.farrowRows  = parseInt($("#farrowRowsInput").value,10)||0;
   STATE.farrowIso   = $("#farrowIsoInput").checked;
-  STATE.farrowWalkwayLayout = {
-    pairs: $("#farrowWalkwayPairs").checked,
-    everyRow: $("#farrowWalkwayEvery").checked,
-    outerEnds: $("#farrowWalkwayOuter").checked
-  };
+  // STATE.farrowWalkwaySlots is kept live by the picker's own click handlers;
+  // just make sure it's sized correctly for the final "rows per room" value.
+  STATE.farrowWalkwaySlots = ensureWalkwaySlotsSize(STATE.farrowRows||4);
 
   // Reconcile each type's instance count to the chosen target.
   BARN_TYPES.forEach(tp=>{
@@ -1204,7 +1266,7 @@ function addSection(){
   if (BTYPE[barn.type].farrowing){
     let max=0;
     barn.rooms.forEach(r=>{ const m=/^Room\s+(\d+)$/i.exec((r.location||"").trim()); if(m) max=Math.max(max,+m[1]); });
-    const room = newRoom("Room "+(max+1), STATE.farrowRows||4);
+    const room = newRoom("Room "+(max+1), STATE.farrowRows||4, false, STATE.farrowWalkwaySlots);
     barn.rooms.push(room);
     const node = buildRoomEl(barn, room);
     $("#sectionsWrap").appendChild(node);
