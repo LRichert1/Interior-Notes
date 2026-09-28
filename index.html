@@ -86,9 +86,9 @@
     padding:9px 12px;font-size:13px;font-weight:700;color:var(--ink);text-align:center;
   }
   .wp-gap{
-    display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;
-    min-height:22px;margin:3px 0;border-radius:6px;
-    border:1.5px dashed var(--line-strong);background:transparent;transition:.12s;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    cursor:pointer;user-select:none;min-height:22px;margin:3px 0;border-radius:6px;
+    border:1.5px dashed var(--line-strong);background:transparent;transition:.12s;padding:4px 0;
   }
   .wp-gap:hover{border-color:var(--brand);background:var(--brand-50)}
   .wp-gap-label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:4px 0}
@@ -97,7 +97,15 @@
     border-style:solid;border-color:var(--brand);min-height:30px;
     background:repeating-linear-gradient(45deg, var(--brand-50), var(--brand-50) 6px, #fff 6px, #fff 12px);
   }
-  .wp-gap.active .wp-gap-label{color:var(--brand-700)}
+  .wp-gap.active .wp-gap-label{color:var(--brand-700);padding:0}
+  .wp-gap-row{display:flex;align-items:stretch;gap:8px;margin:3px 0}
+  .wp-gap-row .wp-gap{flex:1;min-width:0;margin:0}
+  .wp-gap-ppbox{
+    flex:0 0 66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border:1.5px dashed var(--line-strong);border-radius:6px;padding:4px 2px;text-align:center;
+    font-size:10.5px;font-weight:600;color:var(--ink);
+  }
+  .wp-gap-ppbox input[type=checkbox]{width:15px;height:15px;accent-color:var(--brand)}
   input.text{
     width:100%;padding:11px 12px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;
   }
@@ -227,6 +235,8 @@
   }
   .collapsebtn:hover{background:var(--brand-50)}
   .roomsummary{font-size:12.5px;color:var(--muted);white-space:nowrap;flex:none}
+  .roomsummary.warn{color:var(--danger);font-weight:700}
+  .roomdatawrap.hidden{display:none}
   .roomrows{display:flex;flex-direction:column;gap:12px;margin-top:8px}
   .rowblock{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fbfcfd}
   .rowblock-title{font-weight:700;font-size:12.5px;color:var(--brand-700);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
@@ -237,11 +247,15 @@
   .fld{display:flex;flex-direction:column;gap:4px}
   .fld label{font-size:12.5px;font-weight:600;color:var(--muted)}
   .fld input.text{width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px}
-  .unitfield{display:flex;align-items:center;gap:7px}
-  .unitfield input{flex:1;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px}
-  .unitfield .unit{font-size:12.5px;color:var(--muted);font-weight:700;flex:none}
+  .fld select.text{
+    width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;
+    background:#fff;color:var(--ink);font-size:15px;font-family:inherit;
+  }
+  .presetfield{display:flex;flex-direction:column;gap:6px}
+  .otherbox{display:none}
+  .otherbox.show{display:block}
   .walkwayslot{border:1px dashed var(--line-strong);border-radius:8px;padding:8px 14px;background:#f7f9fb}
-  .walkwayslot.active{border-style:solid;border-color:var(--line);background:#fff}
+  .walkwayslot.active{border-style:solid;border-color:var(--brand);background:var(--brand-50)}
   .walkwayslot-head{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
   .walkwayslot-head input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand);flex:none}
   .walkwayslot-fields{display:none}
@@ -254,12 +268,28 @@
   }
   .rc-btn:hover{background:var(--brand-50)}
   .rc-btn:disabled{opacity:.4;cursor:not-allowed}
+  .collapsebottom{display:block;width:100%;margin-top:18px;padding:10px;font-size:13px;text-align:center}
   .fbwrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
   @media(max-width:620px){.fbwrap{grid-template-columns:1fr}}
   .fbsection{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
   .fbsection .row2{gap:14px}
   .fbtitle{font-weight:700;font-size:13px;color:var(--brand-700);margin-bottom:10px}
   .roomgen{margin-top:16px}
+
+  /* ---------- Pull plugs: side-by-side with the walkway boxes ---------- */
+  .ppposrow{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+  .ppposrow label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;cursor:pointer}
+  .ppposrow input[type=radio]{width:16px;height:16px;accent-color:var(--brand)}
+  .walkwayslot-row{display:flex;align-items:stretch;gap:10px}
+  .walkwayslot-row .walkwayslot{flex:1;min-width:0}
+  .wsPullPlugBox{
+    flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    border:1.5px dashed var(--line-strong);border-radius:8px;padding:8px 6px;text-align:center;
+    font-size:11.5px;font-weight:600;color:var(--ink);
+  }
+  .wsPullPlugBox input[type=checkbox]{width:17px;height:17px;accent-color:var(--brand)}
+  .wsPullPlugNote{display:none;margin-top:10px}
+  .wsPullPlugNote.show{display:block}
 
   .footnote{color:var(--muted);font-size:12.5px;margin-top:14px;display:flex;align-items:center;gap:7px}
 
@@ -350,7 +380,12 @@
         </div>
       </div>
 
-      <label class="sublabel" style="margin-top:14px">Walkway layout <span class="hint">(tap a gap to add/remove a walkway there — each room can still be adjusted individually)</span></label>
+      <label class="sublabel" style="margin-top:14px">Pull plug location <span class="hint">(sets which side the pull-plug checkbox appears on next to each walkway, or hides it if they can't be inspected — each room can still be adjusted individually)</span></label>
+      <div class="ckrow"><label><input type="radio" name="farrowPullPlugPos" value="front" checked> Front of room (checkbox on the left)</label></div>
+      <div class="ckrow"><label><input type="radio" name="farrowPullPlugPos" value="back"> Back of room (checkbox on the right)</label></div>
+      <div class="ckrow"><label><input type="radio" name="farrowPullPlugPos" value="under"> Under the crates (not inspectable — no pull-plug boxes)</label></div>
+
+      <label class="sublabel" style="margin-top:14px">Walkway layout <span class="hint">(tap a gap to add/remove a walkway there, then check "Pull plug" on any walkway that has one — each room can still be adjusted individually)</span></label>
       <div id="farrowWalkwayPicker" class="walkwaypicker"></div>
 
       <div class="ckrow" style="margin-top:14px"><label><input type="checkbox" id="farrowIsoInput"> Include an Iso room</label></div>
@@ -419,7 +454,8 @@ const AUTOSAVE_KEY = "interiorNotes.autosave.v1";
  * ------------------------------------------------------------------ */
 let STATE = { site:"", date:"", inspector:"",
   farrowRooms:0, farrowRows:0, farrowIso:false,
-  farrowWalkwaySlots:[],   // array of booleans, length = farrowRows+1 — set by the setup-screen picker
+  farrowWalkwaySlots:[],        // array of {active,pullPlug}, length = farrowRows+1 — set by the setup-screen picker
+  farrowPullPlugPosition:"front",  // "front" | "back" | "under" — where pull-plug checkboxes render, or hidden entirely
   order:[], barns:{}, active:null };
 let PRISTINE_HTML = "";           // clean copy of this page, captured at load, used for "Save"
 let _sid = 1, _lid = 1, _bid = 1, _roomId = 1;
@@ -443,10 +479,14 @@ const newRoomRow = ()=>({tribarF:"", erosionF:"", tribarB:"", erosionB:""});
 // there's a "slot" at every possible gap around its rows — before row 1,
 // between each consecutive pair, and after the last row (rowCount+1 slots
 // total) — and any subset can be active/inactive, independently per room.
-// The setup screen's visual picker sets a starting pattern (a plain array of
-// booleans, one per slot); each slot can still be toggled by hand afterward,
-// per room, in the form itself.
-const newWalkwaySlot = (active=false)=>({active, cracks:"", erosion:""});
+// The setup screen's visual picker sets a starting pattern; each slot can
+// still be toggled by hand afterward, per room, in the form itself.
+// Most pull plugs sit right at a walkway, so "is there a pull plug here" is
+// a checkbox that lives on the walkway slot itself — same row, one fewer
+// thing to re-specify — rather than a separate row/location pick. A pull
+// plug flag on an inactive (no-walkway) slot is meaningless and hidden in
+// the UI, but harmless if it lingers in old data.
+const newWalkwaySlot = (active=false, pullPlug=false)=>({active, cracks:"", erosion:"", pullPlug, pullPlugNote:""});
 // Used only to seed a sensible starting picture (the "between row-pairs"
 // pattern) when the setup-screen picker first appears or grows — not exposed
 // as a UI choice anymore, just a reasonable default the user can click to change.
@@ -455,28 +495,40 @@ function defaultWalkwayPattern(rowCount){
   for (let i=0;i<=rowCount;i++) pattern.push(i>=1 && i<rowCount && i%2===1);
   return pattern;
 }
-// `pattern` is a plain array of booleans, one per slot (length rowCount+1).
-// Shorter/missing entries default to false so this is safe to call with a
-// pattern sized for a different row count too.
-function buildWalkwaySlots(rowCount, pattern){
-  pattern = pattern||[];
-  return Array.from({length:rowCount+1}, (_,i)=>newWalkwaySlot(pattern[i]===true));
+// `template` is an array of {active, pullPlug} — the setup screen's picker
+// state (see STATE.farrowWalkwaySlots). Shorter/missing entries default to
+// inactive/no-pull-plug, so this is safe to call with a template sized for a
+// different row count too.
+function buildWalkwaySlots(rowCount, template){
+  template = template||[];
+  return Array.from({length:rowCount+1}, (_,i)=>{
+    const t = template[i];
+    return newWalkwaySlot(!!(t&&t.active), !!(t&&t.pullPlug));
+  });
 }
 function walkwaySlotLabel(i, rowCount){
-  if (i===0) return "Outside Row 1";
-  if (i===rowCount) return "Outside Row "+rowCount;
-  return "Between Row "+i+" & "+(i+1);
+  if (i===0) return "Walkway outside Row 1";
+  if (i===rowCount) return "Walkway outside Row "+rowCount;
+  return "Walkway between Row "+i+" & "+(i+1);
 }
 
 // "collapsed" is a UI-only convenience (not serialized — see serialize()) so
-// a long list of rooms can be scanned/scrolled quickly.
-function newRoom(location, rowCount, collapsed=false, walkwayPattern){
+// a long list of rooms can be scanned/scrolled quickly. `pullPlugPosition`
+// says where this room's pull-plug checkboxes render relative to the
+// walkway boxes — "front" (checkbox to the left of each walkway), "back"
+// (to the right), or "under" (crates — not inspectable, so no pull-plug UI
+// at all: no checkboxes, no notes, nothing to report). `accessibility` is
+// "full" (default), "partial" (some of the room was assessed, e.g. only the
+// front half — data entry stays normal), or "not" (couldn't get in at all —
+// the whole data-entry grid hides, same "nothing to report" treatment as
+// pull plugs under crates).
+function newRoom(location, rowCount, collapsed=false, walkwayPattern, pullPlugPosition="front", accessibility="full"){
   rowCount = Math.max(1, rowCount||4);
   return {
-    id:_roomId++, location, collapsed,
+    id:_roomId++, location, collapsed, pullPlugPosition, accessibility,
     rows: Array.from({length:rowCount}, newRoomRow),
     walkwaySlots: buildWalkwaySlots(rowCount, walkwayPattern),
-    frontWalkway:{pullPlugL:"", cracksL:"", erosionL:"", pullPlugR:"", stemwallR:""},
+    frontWalkway:{cracksL:"", erosionL:"", stemwallR:""},
     backWalkway:{stemwallL:"", cracksR:"", erosionR:""},
     notes:""
   };
@@ -484,14 +536,26 @@ function newRoom(location, rowCount, collapsed=false, walkwayPattern){
 // Does this room have any actual observation data (ignoring Location)? Used
 // for the collapsed-card summary badge, where "Room 3" alone shouldn't read
 // as "has notes" just because it was bulk-seeded with a label. A walkway
-// slot being switched on isn't itself "data" — only counts once it has a
-// crack count or erosion/spalling note, same as everything else here.
+// slot being switched on isn't itself "data" — and neither is its pull-plug
+// checkbox alone: since the setup-screen picker's own pull-plug checkboxes
+// seed that flag into every room the same way "active" seeds a walkway, a
+// checked-but-blank pull plug can be purely inherited structure, never
+// actually reviewed for this specific room. Only a typed condition note
+// counts as a real observation, matching every other field in this app
+// (a bare "there's a pull plug here" isn't a finding — its condition is).
+// Pull-plug fields never count while "under crates" is selected, since that
+// UI is hidden — any leftover value from before a mode switch is inert.
 function roomHasObservations(room){
+  if ((room.accessibility||"full")!=="full") return true;
   if ((room.notes||"").trim()) return true;
   if (room.rows.some(r=>r.tribarF.trim()||r.erosionF.trim()||r.tribarB.trim()||r.erosionB.trim())) return true;
-  if (room.walkwaySlots.some(w=>w.active && ((w.cracks||"").toString().trim()||(w.erosion||"").toString().trim()))) return true;
+  const pullPlugsVisible = room.pullPlugPosition!=="under";
+  if (room.walkwaySlots.some(w=>w.active && (
+    (w.cracks||"").toString().trim() || (w.erosion||"").toString().trim() ||
+    (pullPlugsVisible && w.pullPlug && (w.pullPlugNote||"").trim())
+  ))) return true;
   const fw=room.frontWalkway, bw=room.backWalkway;
-  if (fw.pullPlugL.trim()||fw.cracksL.toString().trim()||fw.erosionL.trim()||fw.pullPlugR.trim()||fw.stemwallR.trim()) return true;
+  if (fw.cracksL.toString().trim()||fw.erosionL.trim()||fw.stemwallR.trim()) return true;
   if (bw.stemwallL.trim()||bw.cracksR.toString().trim()||bw.erosionR.trim()) return true;
   return false;
 }
@@ -506,16 +570,16 @@ function roomEmpty(room){
 // many rows; leaving "rooms per barn" at 0 falls back to the "add a room
 // manually as you go" flow. An extra "Iso" room is appended when the Iso
 // checkbox is checked, using the same row/walkway layout as the others.
-function seedFarrowingRooms(barn, roomCount, rowsPerRoom, walkwayPattern, includeIso){
+function seedFarrowingRooms(barn, roomCount, rowsPerRoom, walkwayPattern, includeIso, pullPlugPosition){
   // Bulk-seeded rooms start collapsed (there can be 10-20 of them) so the
   // page is short to scroll; a room added one at a time via "＋ Add room"
   // starts expanded since you're about to fill it in right away.
-  for (let i=1; i<=(roomCount||0); i++) barn.rooms.push(newRoom("Room "+i, rowsPerRoom, true, walkwayPattern));
-  if (includeIso) barn.rooms.push(newRoom("Iso", rowsPerRoom, true, walkwayPattern));
+  for (let i=1; i<=(roomCount||0); i++) barn.rooms.push(newRoom("Room "+i, rowsPerRoom, true, walkwayPattern, pullPlugPosition));
+  if (includeIso) barn.rooms.push(newRoom("Iso", rowsPerRoom, true, walkwayPattern, pullPlugPosition));
 }
 const makeBarn = (type,name)=>{
   const barn = { type, name, subtitle:"", general:"", sections:[], rooms:[] };
-  if (BTYPE[type].farrowing) seedFarrowingRooms(barn, STATE.farrowRooms, STATE.farrowRows, STATE.farrowWalkwaySlots, STATE.farrowIso);
+  if (BTYPE[type].farrowing) seedFarrowingRooms(barn, STATE.farrowRooms, STATE.farrowRows, STATE.farrowWalkwaySlots, STATE.farrowIso, STATE.farrowPullPlugPosition);
   else barn.sections = DEFAULT_WALLS.map(w=>newSection(w,[newLine()]));
   return barn;
 };
@@ -597,9 +661,9 @@ function serialize(){
           location:s.location, lines:s.lines.filter(l=>!lineEmpty(l)).map(l=>l.text)
         })),
         rooms:(b.rooms||[]).filter(r=>!roomEmpty(r)).map(r=>({
-          location:r.location,
+          location:r.location, pullPlugPosition:r.pullPlugPosition, accessibility:r.accessibility,
           rows:r.rows.map(x=>({tribarF:x.tribarF, erosionF:x.erosionF, tribarB:x.tribarB, erosionB:x.erosionB})),
-          walkwaySlots:r.walkwaySlots.map(w=>({active:w.active, cracks:w.cracks, erosion:w.erosion})),
+          walkwaySlots:r.walkwaySlots.map(w=>({active:w.active, cracks:w.cracks, erosion:w.erosion, pullPlug:w.pullPlug, pullPlugNote:w.pullPlugNote})),
           frontWalkway:{...r.frontWalkway}, backWalkway:{...r.backWalkway},
           notes:r.notes
         }))
@@ -609,7 +673,7 @@ function serialize(){
 }
 function deserialize(data){
   STATE = { site:data.site||"", date:data.date||"", inspector:data.inspector||"",
-    farrowRooms:0, farrowRows:0, farrowIso:false, farrowWalkwaySlots:[],
+    farrowRooms:0, farrowRows:0, farrowIso:false, farrowWalkwaySlots:[], farrowPullPlugPosition:"front",
     order:[], barns:{}, active:null };
   _bid = 1;
   (data.order||[]).forEach(oldId=>{
@@ -630,32 +694,50 @@ function deserialize(data){
     });
     const rooms = (b.rooms||[]).map(r=>{
       const rowCount = (r.rows||[]).length || Math.max(1, STATE.farrowRows||4);
-      const room = newRoom(r.location||"", rowCount);   // default (all-inactive) walkwaySlots sized rowCount+1
+      const room = newRoom(r.location||"", rowCount, false, null, r.pullPlugPosition||"front", r.accessibility||"full");   // default (all-inactive) walkwaySlots sized rowCount+1
       (r.rows||[]).forEach((x,i)=>{ if(room.rows[i]) room.rows[i] = {
         tribarF:x.tribarF||"", erosionF:x.erosionF||"", tribarB:x.tribarB||"", erosionB:x.erosionB||""
       };});
       if (Array.isArray(r.walkwaySlots)){
         r.walkwaySlots.forEach((w,i)=>{ if(room.walkwaySlots[i]) room.walkwaySlots[i] =
-          {active:!!w.active, cracks:w.cracks||"", erosion:w.erosion||""}; });
+          {active:!!w.active, cracks:w.cracks||"", erosion:w.erosion||"", pullPlug:!!w.pullPlug, pullPlugNote:w.pullPlugNote||""}; });
       } else if (Array.isArray(r.walkways)){
         // Backward compat: the pre-configurable-walkway schema always used the
         // fixed "between row-pairs" layout with a cracks-only field.
         let wi=0;
         for (let i=1;i<rowCount;i++){
           if (i%2===1 && r.walkways[wi]){
-            if (room.walkwaySlots[i]) room.walkwaySlots[i] = {active:true, cracks:r.walkways[wi].cracks||"", erosion:""};
+            if (room.walkwaySlots[i]) room.walkwaySlots[i] = {active:true, cracks:r.walkways[wi].cracks||"", erosion:"", pullPlug:false, pullPlugNote:""};
             wi++;
           }
         }
       }
       if (r.frontWalkway) room.frontWalkway = {
-        pullPlugL:r.frontWalkway.pullPlugL||"", cracksL:r.frontWalkway.cracksL||"", erosionL:r.frontWalkway.erosionL||"",
-        pullPlugR:r.frontWalkway.pullPlugR||"", stemwallR:r.frontWalkway.stemwallR||""
+        cracksL:r.frontWalkway.cracksL||"", erosionL:r.frontWalkway.erosionL||"", stemwallR:r.frontWalkway.stemwallR||""
       };
       if (r.backWalkway) room.backWalkway = {
         stemwallL:r.backWalkway.stemwallL||"", cracksR:r.backWalkway.cracksR||"", erosionR:r.backWalkway.erosionR||""
       };
-      room.notes = r.notes||"";
+      // Backward compat: earlier schemas kept some/all pull plugs somewhere
+      // that no longer exists — a {row,location,note} or {row,note} list, or
+      // (earlier still) two fixed slots inside frontWalkway. There's no
+      // structured place left for this data to land (a walkway-tied plug now
+      // lives on that slot's own checkbox, which old rows/notes can't map to
+      // automatically), so fold it into the room's general notes instead of
+      // dropping it.
+      const legacyPullPlugLines = [];
+      if (Array.isArray(r.pullPlugs)){
+        r.pullPlugs.forEach(p=>{
+          const note=(p.note||"").trim(), row=(p.row||"").toString().trim();
+          if (!note && !row) return;
+          legacyPullPlugLines.push("pull plug"+(note?": "+note:"")+(row?" - row "+row:""));
+        });
+      }
+      if (r.frontWalkway){
+        if ((r.frontWalkway.pullPlugL||"").trim()) legacyPullPlugLines.push("pull plug: "+r.frontWalkway.pullPlugL.trim());
+        if ((r.frontWalkway.pullPlugR||"").trim()) legacyPullPlugLines.push("pull plug: "+r.frontWalkway.pullPlugR.trim());
+      }
+      room.notes = [r.notes||"", ...legacyPullPlugLines].filter(Boolean).join("\n");
       return room;
     });
     // Backward compat: farrowing barns saved before the structured-room
@@ -702,6 +784,12 @@ function buildSetup(){
   if(!$("#dateInput").value) $("#dateInput").value = todayIso();
   $("#siteInput").addEventListener("input", refreshStart);
   $("#farrowRowsInput").addEventListener("input", renderWalkwayPicker);
+  document.querySelectorAll('input[name="farrowPullPlugPos"]').forEach(r=>{
+    r.addEventListener("change", ()=>{
+      if (r.checked) STATE.farrowPullPlugPosition = r.value;
+      renderWalkwayPicker();
+    });
+  });
   refreshStart();
   updateFarrowingFieldVisibility();
   renderWalkwayPicker();
@@ -718,6 +806,11 @@ function farrowRowsValue(){ return parseInt($("#farrowRowsInput").value,10)||0; 
 // value: grows by seeding new gaps with the between-row-pairs default,
 // shrinks by truncating from the end — same "grow/shrink at the end,
 // never disturb what's already there" approach as a room's own row list.
+// Grows/shrinks STATE.farrowWalkwaySlots (an array of {active, pullPlug})
+// to match the current row count — same "grow/shrink at the end, never
+// disturb what's already there" approach as a room's own row list. New
+// slots seed `active` from the between-row-pairs default and always start
+// with no pull plug.
 function ensureWalkwaySlotsSize(rowCount){
   const want = rowCount+1;
   const cur = STATE.farrowWalkwaySlots||[];
@@ -725,12 +818,20 @@ function ensureWalkwaySlotsSize(rowCount){
   if (cur.length>want) return cur.slice(0,want);
   const seed = defaultWalkwayPattern(rowCount);
   const next = cur.slice();
-  while (next.length<want) next.push(seed[next.length]===true);
+  while (next.length<want) next.push({active: seed[next.length]===true, pullPlug:false});
   return next;
 }
 // The visual walkway picker: a vertical stack of Row blocks with a
 // clickable gap above/below/between every one of them — tap a gap to
-// toggle a walkway there. Rebuilds whenever "Rows per room" changes.
+// toggle a walkway there. Rebuilds whenever "Rows per room" changes, or
+// the pull-plug position choice changes (front/back/under crates).
+//
+// Each walkway box also gets a "Pull plug" checkbox alongside it — to its
+// left when pull plugs are at the front of the room, to its right when
+// they're at the back, and not at all when they're under the crates
+// (nothing to check off, since those plugs can't be inspected). One
+// checkbox per walkway, not two — most barns have the same number of pull
+// plugs as walkways, or fewer, never more.
 function renderWalkwayPicker(){
   const wrap = $("#farrowWalkwayPicker"); if(!wrap) return;
   const rowCount = farrowRowsValue();
@@ -741,15 +842,28 @@ function renderWalkwayPicker(){
   }
   STATE.farrowWalkwaySlots = ensureWalkwaySlotsSize(rowCount);
   const slots = STATE.farrowWalkwaySlots;
+  const position = STATE.farrowPullPlugPosition;
   const buildGap = (i)=>{
-    const gap = el("div",{class:"wp-gap"+(slots[i]?" active":""), title:walkwaySlotLabel(i,rowCount)});
-    gap.appendChild(el("span",{class:"wp-gap-label",text:slots[i]?"Walkway":"＋ Walkway"}));
+    const s = slots[i];
+    const gap = el("div",{class:"wp-gap"+(s.active?" active":""), title:walkwaySlotLabel(i,rowCount)});
+    const mainLabel = el("span",{class:"wp-gap-label",text:s.active?"Walkway":"＋ Walkway"});
+    gap.appendChild(mainLabel);
     gap.addEventListener("click", ()=>{
-      slots[i] = !slots[i];
-      gap.classList.toggle("active", slots[i]);
-      gap.querySelector(".wp-gap-label").textContent = slots[i] ? "Walkway" : "＋ Walkway";
+      s.active = !s.active;
+      gap.classList.toggle("active", s.active);
+      mainLabel.textContent = s.active ? "Walkway" : "＋ Walkway";
     });
-    return gap;
+    if (position==="under") return gap;   // not inspectable here — no checkbox at all
+
+    const ppCb = el("input",{type:"checkbox"});
+    ppCb.checked = !!s.pullPlug;
+    ppCb.addEventListener("change", ()=>{ s.pullPlug = ppCb.checked; });
+    const ppBox = el("div",{class:"wp-gap-ppbox"},[ppCb, el("span",{text:"Pull plug"})]);
+
+    const gapRow = el("div",{class:"wp-gap-row"});
+    if (position==="back"){ gapRow.appendChild(gap); gapRow.appendChild(ppBox); }
+    else { gapRow.appendChild(ppBox); gapRow.appendChild(gap); }
+    return gapRow;
   };
   wrap.appendChild(buildGap(0));
   for (let i=1;i<=rowCount;i++){
@@ -777,6 +891,8 @@ function prefillSetup(){
   $("#farrowRoomsInput").value = STATE.farrowRooms||"";
   $("#farrowRowsInput").value = STATE.farrowRows||"";
   $("#farrowIsoInput").checked = !!STATE.farrowIso;
+  const posInput = document.querySelector('input[name="farrowPullPlugPos"][value="'+STATE.farrowPullPlugPosition+'"]');
+  if (posInput) posInput.checked = true;
   renderWalkwayPicker();
   const counts={};
   STATE.order.forEach(id=>{ const t=STATE.barns[id].type; counts[t]=(counts[t]||0)+1; });
@@ -876,7 +992,7 @@ function addInstance(type){
   toast("Added "+STATE.barns[id].name);
 }
 function cloneRoom(r){
-  const nr = newRoom(r.location, r.rows.length, r.collapsed);
+  const nr = newRoom(r.location, r.rows.length, r.collapsed, null, r.pullPlugPosition, r.accessibility);
   nr.rows = r.rows.map(x=>({...x}));
   nr.walkwaySlots = r.walkwaySlots.map(w=>({...w}));
   nr.frontWalkway = {...r.frontWalkway};
@@ -1107,18 +1223,70 @@ function numberInput(value, onInput, placeholder){
   inp.value = value; inp.addEventListener("input", ()=>onInput(inp.value));
   return inp;
 }
-function unitInput(value, onInput, unit, placeholder){
-  const wrap = el("div",{class:"unitfield"});
-  const inp = el("input",{class:"text",type:"text",inputmode:"decimal",placeholder:placeholder||""});
-  inp.value = value; inp.addEventListener("input", ()=>onInput(inp.value));
-  wrap.appendChild(inp); wrap.appendChild(el("span",{class:"unit",text:unit}));
+// Tribar/Erosion are a locked dropdown of the site's real-world reporting
+// buckets (see House Style: tribar gets grouped in 10-20/20-30/30-40/40-50/
+// 50%+ bands, brand-new tribar is its own stated case) plus an "Other" that
+// reveals a free-text box, for the rare reading that doesn't fit a preset.
+const TRIBAR_OPTIONS = [
+  {value:"brand new", label:"Brand new (0%)"},
+  {value:"0-10",      label:"0-10%"},
+  {value:"10-20",     label:"10-20%"},
+  {value:"20-30",     label:"20-30%"},
+  {value:"30-40",     label:"30-40%"},
+  {value:"40-50",     label:"40-50%"},
+  {value:"50+",       label:"50%+"}
+];
+const EROSION_OPTIONS = [
+  {value:"none",    label:"None"},
+  {value:"1/4",     label:"1/4 in."},
+  {value:"1/2",     label:"1/2 in."},
+  {value:"3/4",     label:"3/4 in."},
+  {value:"1+",      label:"1 in.+"},
+  {value:"spalled", label:"Spalled"},
+  {value:"NA",      label:"NA"}
+];
+// A <select> of preset values plus a trailing "Other…" that reveals a plain
+// text box — keeps field data consistent while never blocking an oddball
+// reading. A stored value that isn't one of `options` (a legacy free-typed
+// value, or something entered via Other) is shown as "Other" with that text
+// filled in, so nothing typed under the old free-text fields is ever lost.
+function presetSelect(value, onInput, options, otherPlaceholder){
+  const wrap = el("div",{class:"presetfield"});
+  const select = el("select",{class:"text"});
+  select.appendChild(el("option",{value:"",text:"Select…"}));
+  options.forEach(o=> select.appendChild(el("option",{value:o.value,text:o.label})) );
+  select.appendChild(el("option",{value:"__other__",text:"Other…"}));
+
+  const otherInput = el("input",{class:"text otherbox",type:"text",placeholder:otherPlaceholder||"Type here…"});
+
+  const presetValues = options.map(o=>o.value);
+  const isOther = value!=="" && !presetValues.includes(value);
+  select.value = isOther ? "__other__" : value;
+  otherInput.value = isOther ? value : "";
+  otherInput.classList.toggle("show", isOther);
+
+  select.addEventListener("change", ()=>{
+    if (select.value==="__other__"){
+      otherInput.classList.add("show");
+      otherInput.focus();
+      onInput(otherInput.value.trim());
+    } else {
+      otherInput.classList.remove("show");
+      otherInput.value = "";
+      onInput(select.value);
+    }
+  });
+  otherInput.addEventListener("input", ()=> onInput(otherInput.value) );
+
+  wrap.appendChild(select);
+  wrap.appendChild(otherInput);
   return wrap;
 }
 function buildPair(label, r, tribarKey, erosionKey, onChange){
   const wrap = el("div",{class:"pair"});
   wrap.appendChild(el("div",{class:"pair-title",text:label}));
-  wrap.appendChild(fieldBlock("Tribar", unitInput(r[tribarKey], v=>{ r[tribarKey]=v; onChange(); }, "%", "e.g. 10-20")));
-  wrap.appendChild(fieldBlock("Erosion", unitInput(r[erosionKey], v=>{ r[erosionKey]=v; onChange(); }, "in", 'e.g. 1/2 or NA')));
+  wrap.appendChild(fieldBlock("Tribar", presetSelect(r[tribarKey], v=>{ r[tribarKey]=v; onChange(); }, TRIBAR_OPTIONS)));
+  wrap.appendChild(fieldBlock("Erosion", presetSelect(r[erosionKey], v=>{ r[erosionKey]=v; onChange(); }, EROSION_OPTIONS)));
   return wrap;
 }
 function buildRowBlock(rowNum, r, onChange){
@@ -1134,16 +1302,21 @@ function buildRowBlock(rowNum, r, onChange){
 // after the last row). Checking it on reveals Cracks (a number) and an
 // Erosion/spalling field; unchecking hides them without discarding
 // whatever was typed, in case it gets switched back on.
-function buildWalkwaySlotBlock(slot, label, onChange){
+// The walkway box itself (active toggle, Cracks/Erosion, and — once its
+// pull-plug checkbox is checked — a condition note). When pull plugs are
+// inspectable (room.pullPlugPosition is "front" or "back"), this box is
+// paired with a small pull-plug checkbox box alongside it: to the left for
+// "front", to the right for "back". Under the crates, there's no checkbox
+// at all — nothing to inspect, so nothing to check off.
+function buildWalkwaySlotRow(room, slot, label, onChange){
   const block = el("div",{class:"walkwayslot"+(slot.active?" active":"")});
   const cb = el("input",{type:"checkbox"});
   cb.checked = !!slot.active;
-  const head = el("label",{class:"walkwayslot-head"},[cb, el("span",{text:label})]);
-  block.appendChild(head);
+  block.appendChild(el("label",{class:"walkwayslot-head"},[cb, el("span",{text:label})]));
 
   const fields = el("div",{class:"walkwayslot-fields"});
   fields.appendChild(fieldBlock("Cracks", numberInput(slot.cracks, v=>{ slot.cracks=v; onChange(); })));
-  fields.appendChild(fieldBlock("Erosion / spalling", unitInput(slot.erosion, v=>{ slot.erosion=v; onChange(); }, "in", "e.g. spalled or 1/4")));
+  fields.appendChild(fieldBlock("Erosion / spalling", presetSelect(slot.erosion, v=>{ slot.erosion=v; onChange(); }, EROSION_OPTIONS)));
   block.appendChild(fields);
 
   cb.addEventListener("change", ()=>{
@@ -1151,7 +1324,72 @@ function buildWalkwaySlotBlock(slot, label, onChange){
     block.classList.toggle("active", slot.active);
     onChange();
   });
-  return block;
+
+  if (room.pullPlugPosition==="under") return block;   // not inspectable — no note field, no checkbox
+
+  const ppNoteWrap = el("div",{class:"wsPullPlugNote"+(slot.pullPlug?" show":"")});
+  const ppNote = textInput(slot.pullPlugNote, v=>{ slot.pullPlugNote=v; onChange(); }, "Pull plug condition (e.g. good or slight spalling)");
+  ppNoteWrap.appendChild(ppNote);
+  block.appendChild(ppNoteWrap);
+
+  const ppCb = el("input",{type:"checkbox"});
+  ppCb.checked = !!slot.pullPlug;
+  ppCb.addEventListener("change", ()=>{
+    slot.pullPlug = ppCb.checked;
+    ppNoteWrap.classList.toggle("show", slot.pullPlug);
+    onChange();
+  });
+  const ppBox = el("div",{class:"wsPullPlugBox"},[ppCb, el("span",{text:"Pull plug"})]);
+
+  const rowEl = el("div",{class:"walkwayslot-row"});
+  if (room.pullPlugPosition==="back"){ rowEl.appendChild(block); rowEl.appendChild(ppBox); }
+  else { rowEl.appendChild(ppBox); rowEl.appendChild(block); }
+  return rowEl;
+}
+// Flags a room the crew couldn't fully get into — a locked door, spilled
+// feed blocking the aisle, a room being washed, mid-remodel, etc. "Partial"
+// leaves every field exactly as normal (real sites do enter data for the
+// half of a room they could reach); "Not accessible" hides the whole
+// data-entry grid below (nothing to inspect, so nothing to report — same
+// treatment as pull plugs under crates) and suppresses its export lines,
+// while General room notes stays available either way for the "why".
+function buildAccessibilityControl(room, onChange){
+  const wrap = el("div",{class:"bfield"});
+  wrap.appendChild(el("label",{},["Room accessibility ", el("span",{class:"sub",text:"(only if this room couldn't be fully inspected)"})]));
+  const optRow = el("div",{class:"ppposrow"});
+  [
+    {key:"full",    label:"Fully accessible"},
+    {key:"partial", label:"Partially accessible"},
+    {key:"not",     label:"Not accessible"}
+  ].forEach(o=>{
+    const radio = el("input",{type:"radio", name:"room-acc-"+room.id, value:o.key});
+    radio.checked = (room.accessibility||"full")===o.key;
+    radio.addEventListener("change", ()=>{ if (radio.checked){ room.accessibility=o.key; onChange(); } });
+    optRow.appendChild(el("label",{},[radio, document.createTextNode(" "+o.label)]));
+  });
+  wrap.appendChild(optRow);
+  return wrap;
+}
+// Lets the field crew say where this room's pull plugs actually are — sets
+// which side of the walkway boxes their checkboxes render on, or hides
+// them entirely for the under-crates case. A distinct radio-group `name`
+// per room (keyed off its id) so multiple rooms' controls don't interfere.
+function buildPullPlugPositionControl(room, onChange){
+  const wrap = el("div",{class:"bfield"});
+  wrap.appendChild(el("label",{},["Pull plug location ", el("span",{class:"sub",text:"(sets the checkbox side, or hides it if not inspectable)"})]));
+  const optRow = el("div",{class:"ppposrow"});
+  [
+    {key:"front", label:"Front of room (left)"},
+    {key:"back",  label:"Back of room (right)"},
+    {key:"under", label:"Under the crates (not inspectable)"}
+  ].forEach(o=>{
+    const radio = el("input",{type:"radio", name:"pp-pos-"+room.id, value:o.key});
+    radio.checked = room.pullPlugPosition===o.key;
+    radio.addEventListener("change", ()=>{ if (radio.checked){ room.pullPlugPosition=o.key; onChange(); } });
+    optRow.appendChild(el("label",{},[radio, document.createTextNode(" "+o.label)]));
+  });
+  wrap.appendChild(optRow);
+  return wrap;
 }
 function buildFrontBackWalkway(room, onChange){
   const wrap = el("div",{class:"fbwrap"});
@@ -1160,11 +1398,9 @@ function buildFrontBackWalkway(room, onChange){
   front.appendChild(el("div",{class:"fbtitle",text:"Front walkway"}));
   const frow = el("div",{class:"row2"});
   const fCol1 = el("div");
-  fCol1.appendChild(fieldBlock("Pull plug", textInput(room.frontWalkway.pullPlugL, v=>{ room.frontWalkway.pullPlugL=v; onChange(); })));
   fCol1.appendChild(fieldBlock("Cracks", numberInput(room.frontWalkway.cracksL, v=>{ room.frontWalkway.cracksL=v; onChange(); })));
-  fCol1.appendChild(fieldBlock("Erosion / spalling", unitInput(room.frontWalkway.erosionL, v=>{ room.frontWalkway.erosionL=v; onChange(); }, "in", "e.g. spalled or 1/4")));
+  fCol1.appendChild(fieldBlock("Erosion / spalling", presetSelect(room.frontWalkway.erosionL, v=>{ room.frontWalkway.erosionL=v; onChange(); }, EROSION_OPTIONS)));
   const fCol2 = el("div");
-  fCol2.appendChild(fieldBlock("Pull plug", textInput(room.frontWalkway.pullPlugR, v=>{ room.frontWalkway.pullPlugR=v; onChange(); })));
   fCol2.appendChild(fieldBlock("Stemwall", textInput(room.frontWalkway.stemwallR, v=>{ room.frontWalkway.stemwallR=v; onChange(); })));
   frow.appendChild(fCol1); frow.appendChild(fCol2);
   front.appendChild(frow);
@@ -1176,7 +1412,7 @@ function buildFrontBackWalkway(room, onChange){
   bCol1.appendChild(fieldBlock("Stemwall", textInput(room.backWalkway.stemwallL, v=>{ room.backWalkway.stemwallL=v; onChange(); })));
   const bCol2 = el("div");
   bCol2.appendChild(fieldBlock("Cracks", numberInput(room.backWalkway.cracksR, v=>{ room.backWalkway.cracksR=v; onChange(); })));
-  bCol2.appendChild(fieldBlock("Erosion / spalling", unitInput(room.backWalkway.erosionR, v=>{ room.backWalkway.erosionR=v; onChange(); }, "in", "e.g. spalled or 1/4")));
+  bCol2.appendChild(fieldBlock("Erosion / spalling", presetSelect(room.backWalkway.erosionR, v=>{ room.backWalkway.erosionR=v; onChange(); }, EROSION_OPTIONS)));
   brow.appendChild(bCol1); brow.appendChild(bCol2);
   back.appendChild(brow);
 
@@ -1192,10 +1428,13 @@ function buildRoomNotes(room, onChange){
   wrap.appendChild(ta);
   return wrap;
 }
-// Renders a walkway-slot block before row 1, between every consecutive pair
+// Renders a walkway-slot row before row 1, between every consecutive pair
 // of rows, and after the last row (rowCount+1 slots total) — each
 // individually toggleable, so any layout (or combination of layouts) is
-// just "check whichever gaps have a walkway."
+// just "check whichever gaps have a walkway." Returns {ctl, rerender} —
+// the pull-plug position control (built by the caller) needs to trigger the
+// same rerender when the front/back/under choice changes, since that
+// choice controls which side (if any) each row's pull-plug box renders on.
 function roomRowCountControls(barn, room, rowsWrap, refreshCard){
   const wrap = el("div",{class:"rowcountctl"});
   const addRow = el("button",{class:"rc-btn",text:"＋ Add row"});
@@ -1204,11 +1443,11 @@ function roomRowCountControls(barn, room, rowsWrap, refreshCard){
   const rerender = ()=>{
     rowsWrap.innerHTML="";
     const n = room.rows.length;
-    rowsWrap.appendChild(buildWalkwaySlotBlock(room.walkwaySlots[0], walkwaySlotLabel(0,n), onChange));
+    rowsWrap.appendChild(buildWalkwaySlotRow(room, room.walkwaySlots[0], walkwaySlotLabel(0,n), onChange));
     room.rows.forEach((r,idx)=>{
       const rowNum = idx+1;
       rowsWrap.appendChild(buildRowBlock(rowNum, r, onChange));
-      rowsWrap.appendChild(buildWalkwaySlotBlock(room.walkwaySlots[rowNum], walkwaySlotLabel(rowNum,n), onChange));
+      rowsWrap.appendChild(buildWalkwaySlotRow(room, room.walkwaySlots[rowNum], walkwaySlotLabel(rowNum,n), onChange));
     });
     delRow.disabled = room.rows.length<=1;
   };
@@ -1225,7 +1464,7 @@ function roomRowCountControls(barn, room, rowsWrap, refreshCard){
   });
   wrap.appendChild(addRow); wrap.appendChild(delRow);
   rerender();
-  return wrap;
+  return {ctl:wrap, rerender};
 }
 function buildRoomEl(barn, room){
   const toggleBtn = el("button",{class:"collapsebtn",type:"button",title:"Collapse/expand this room"});
@@ -1240,7 +1479,12 @@ function buildRoomEl(barn, room){
     card.classList.toggle("empty", roomEmpty(room));
     card.classList.toggle("collapsed", !!room.collapsed);
     toggleBtn.textContent = room.collapsed ? "▸" : "▾";
-    summary.textContent = room.collapsed ? (roomHasObservations(room) ? "Has notes" : "No notes yet") : "";
+    const acc = room.accessibility||"full";
+    summary.classList.toggle("warn", acc==="not");
+    summary.textContent = !room.collapsed ? "" :
+      acc==="not" ? "Not accessible" :
+      acc==="partial" ? "Partially accessible" :
+      (roomHasObservations(room) ? "Has notes" : "No notes yet");
   };
   loc.addEventListener("input",()=>{ room.location=loc.value; refreshCard(); autosave(); });
   toggleBtn.addEventListener("click", ()=>{ room.collapsed=!room.collapsed; refreshCard(); });
@@ -1251,11 +1495,37 @@ function buildRoomEl(barn, room){
     updateSectionCount(); autosave();
   });
 
+  const dataWrap = el("div",{class:"roomdatawrap"});
   const rowsWrap = el("div",{class:"roomrows"});
-  body.appendChild(rowsWrap);
-  body.appendChild(roomRowCountControls(barn, room, rowsWrap, refreshCard));
-  body.appendChild(buildFrontBackWalkway(room, ()=>{ refreshCard(); autosave(); }));
+  const { ctl: rowCtl, rerender: rerenderRows } = roomRowCountControls(barn, room, rowsWrap, refreshCard);
+  const posCtl = buildPullPlugPositionControl(room, ()=>{ rerenderRows(); refreshCard(); autosave(); });
+  dataWrap.appendChild(posCtl);
+  dataWrap.appendChild(rowsWrap);
+  dataWrap.appendChild(rowCtl);
+  dataWrap.appendChild(buildFrontBackWalkway(room, ()=>{ refreshCard(); autosave(); }));
+
+  const updateAccessibilityVisibility = ()=>{
+    dataWrap.classList.toggle("hidden", room.accessibility==="not");
+  };
+  const accCtl = buildAccessibilityControl(room, ()=>{ updateAccessibilityVisibility(); refreshCard(); autosave(); });
+  updateAccessibilityVisibility();
+
+  body.appendChild(accCtl);
+  body.appendChild(dataWrap);
   body.appendChild(buildRoomNotes(room, ()=>{ refreshCard(); autosave(); }));
+
+  // Same action as the chevron up in the header, repeated down here so
+  // finishing a room's notes doesn't mean scrolling all the way back up
+  // just to collapse it — jump the (now-collapsed) card back into view
+  // afterward so the crew lands somewhere deterministic, not wherever the
+  // page happened to scroll to once the body disappeared out from under them.
+  const collapseBtnBottom = el("button",{class:"rc-btn collapsebottom",type:"button",text:"▾ Collapse this room"});
+  collapseBtnBottom.addEventListener("click", ()=>{
+    room.collapsed = true;
+    refreshCard();
+    card.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  body.appendChild(collapseBtnBottom);
 
   refreshCard();
   return card;
@@ -1266,7 +1536,7 @@ function addSection(){
   if (BTYPE[barn.type].farrowing){
     let max=0;
     barn.rooms.forEach(r=>{ const m=/^Room\s+(\d+)$/i.exec((r.location||"").trim()); if(m) max=Math.max(max,+m[1]); });
-    const room = newRoom("Room "+(max+1), STATE.farrowRows||4, false, STATE.farrowWalkwaySlots);
+    const room = newRoom("Room "+(max+1), STATE.farrowRows||4, false, STATE.farrowWalkwaySlots, STATE.farrowPullPlugPosition);
     barn.rooms.push(room);
     const node = buildRoomEl(barn, room);
     $("#sectionsWrap").appendChild(node);
@@ -1303,43 +1573,84 @@ function sectionRows(s){
   return filled.map((l,i)=>({location: i===0 ? s.location : "", notes:l.text.trim()}));
 }
 
+// Turns a stored Tribar preset (or a custom "Other" value) into the exact
+// phrase that belongs in an exported note line. Presets carry no unit of
+// their own (see TRIBAR_OPTIONS) so every case but "brand new"/"50+" just
+// gets a plain "%" appended — same as the old free-text field always did.
+function formatTribarValue(v){
+  v = (v||"").trim();
+  if (!v) return "";
+  if (v==="brand new") return "brand new";
+  if (v==="50+") return "50%+";
+  if (v.endsWith("%")) return v;
+  return v+"%";
+}
+// Same idea for Erosion: "none" means nothing to report (mirrors the
+// existing convention that a blank walkway crack count means no cracks),
+// everything else gets the trailing inches mark the export always used.
+function formatErosionValue(v){
+  v = (v||"").trim();
+  if (!v || v==="none") return "";
+  if (v.endsWith('"')) return v;
+  return v+'"';
+}
 // Same idea for a farrowing room: its structured fields (Tribar/Erosion per
 // row, walkway cracks, front/back walkway fields, general notes) become the
 // same authentic-sounding note lines the source workbooks use, e.g.
 // "tribar 20-30% - front side of row 1", "5 cracks - walkway 1".
 function roomToNoteLines(room){
   const lines=[];
-  room.rows.forEach((r,idx)=>{
-    const n=idx+1;
-    if ((r.tribarF||"").trim())  lines.push("tribar "+r.tribarF.trim()+"% - front side of row "+n);
-    if ((r.erosionF||"").trim()) lines.push('erosion '+r.erosionF.trim()+'" - front side of row '+n);
-    if ((r.tribarB||"").trim())  lines.push("tribar "+r.tribarB.trim()+"% - back side of row "+n);
-    if ((r.erosionB||"").trim()) lines.push('erosion '+r.erosionB.trim()+'" - back side of row '+n);
-  });
-  // Only active walkway slots with something actually filled in get a
-  // number, in position order — matching the source workbooks' plain
-  // sequential "walkway 1, walkway 2, …" style regardless of where along
-  // the room those walkways physically sit.
-  let wn=0;
-  room.walkwaySlots.forEach(w=>{
-    if (!w.active) return;
-    const hasCracks = (w.cracks||"").toString().trim();
-    const hasErosion = (w.erosion||"").toString().trim();
-    if (!hasCracks && !hasErosion) return;
-    wn++;
-    if (hasCracks)  lines.push(w.cracks+" cracks - walkway "+wn);
-    if (hasErosion) lines.push('erosion '+w.erosion.toString().trim()+'" - walkway '+wn);
-  });
-  const fw=room.frontWalkway;
-  if ((fw.pullPlugL||"").trim())        lines.push("pull plug: "+fw.pullPlugL.trim()+" (front walkway)");
-  if ((fw.cracksL||"").toString().trim()) lines.push(fw.cracksL+" cracks - front walkway");
-  if ((fw.erosionL||"").trim())         lines.push('erosion '+fw.erosionL.trim()+'" - front walkway');
-  if ((fw.pullPlugR||"").trim())        lines.push("pull plug: "+fw.pullPlugR.trim()+" (front walkway)");
-  if ((fw.stemwallR||"").trim())        lines.push("stemwall: "+fw.stemwallR.trim()+" (front walkway)");
-  const bw=room.backWalkway;
-  if ((bw.stemwallL||"").trim())        lines.push("stemwall: "+bw.stemwallL.trim()+" (back walkway)");
-  if ((bw.cracksR||"").toString().trim()) lines.push(bw.cracksR+" cracks - back walkway");
-  if ((bw.erosionR||"").trim())         lines.push('erosion '+bw.erosionR.trim()+'" - back walkway');
+  const accessibility = room.accessibility||"full";
+  if (accessibility==="not") lines.push("not accessible - assess at a later date or when accessible");
+  else if (accessibility==="partial") lines.push("partially accessible");
+  // A room flagged "not accessible" has its whole data-entry grid hidden in
+  // the UI (see buildRoomEl), so nothing on it is a real observation from
+  // this visit — skip straight to General notes rather than exporting
+  // whatever's leftover in those hidden fields from before the flag was set.
+  if (accessibility!=="not"){
+    room.rows.forEach((r,idx)=>{
+      const n=idx+1;
+      const tF = formatTribarValue(r.tribarF);   if (tF) lines.push("tribar "+tF+" - front side of row "+n);
+      const eF = formatErosionValue(r.erosionF); if (eF) lines.push("erosion "+eF+" - front side of row "+n);
+      const tB = formatTribarValue(r.tribarB);   if (tB) lines.push("tribar "+tB+" - back side of row "+n);
+      const eB = formatErosionValue(r.erosionB); if (eB) lines.push("erosion "+eB+" - back side of row "+n);
+    });
+    // Only active walkway slots with something actually filled in get a
+    // number, in position order — matching the source workbooks' plain
+    // sequential "walkway 1, walkway 2, …" style regardless of where along
+    // the room those walkways physically sit. The pull-plug checkbox alone
+    // is structure, not a finding (see roomHasObservations) — it can be
+    // true purely because the setup-screen template seeded it, without this
+    // room ever having been individually reviewed — so only a typed
+    // condition note counts as something filled in, same as cracks/erosion.
+    // Pull plugs never count while under the crates: not inspectable there.
+    const pullPlugsVisible = room.pullPlugPosition!=="under";
+    let wn=0;
+    room.walkwaySlots.forEach(w=>{
+      if (!w.active) return;
+      const hasCracks = (w.cracks||"").toString().trim();
+      const erosionText = formatErosionValue(w.erosion);
+      const pullPlugNote = (pullPlugsVisible && w.pullPlug) ? (w.pullPlugNote||"").trim() : "";
+      const hasPullPlug = !!pullPlugNote;
+      if (!hasCracks && !erosionText && !hasPullPlug) return;
+      wn++;
+      if (hasCracks)   lines.push(w.cracks+" cracks - walkway "+wn);
+      if (erosionText) lines.push("erosion "+erosionText+" - walkway "+wn);
+      if (hasPullPlug){
+        lines.push("pull plug: "+pullPlugNote+" - walkway "+wn);
+      }
+    });
+    const fw=room.frontWalkway;
+    const fwErosion = formatErosionValue(fw.erosionL);
+    if ((fw.cracksL||"").toString().trim()) lines.push(fw.cracksL+" cracks - front walkway");
+    if (fwErosion)                          lines.push("erosion "+fwErosion+" - front walkway");
+    if ((fw.stemwallR||"").trim())          lines.push("stemwall: "+fw.stemwallR.trim()+" (front walkway)");
+    const bw=room.backWalkway;
+    const bwErosion = formatErosionValue(bw.erosionR);
+    if ((bw.stemwallL||"").trim())          lines.push("stemwall: "+bw.stemwallL.trim()+" (back walkway)");
+    if ((bw.cracksR||"").toString().trim()) lines.push(bw.cracksR+" cracks - back walkway");
+    if (bwErosion)                          lines.push("erosion "+bwErosion+" - back walkway");
+  }
   (room.notes||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(l=>lines.push(l));
   return lines;
 }
